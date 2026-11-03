@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/navigation-link"
 import {
   Card,
   CardDescription,
@@ -29,7 +29,7 @@ export function CardProject({
   imageUrl: string
   projectUrl: string
   kategory: string
-  techStacks: { name: string; icon: IconName }[]
+  techStacks: { name: string; icon: string }[]
 }) {
   return (
     <Card className="relative mx-auto h-[23rem] w-full max-w-sm pt-0">
@@ -44,6 +44,7 @@ export function CardProject({
         alt="Event cover"
         width={512}
         height={512}
+        unoptimized
         className="relative z-20 aspect-video w-full shrink-0 object-cover brightness-60 grayscale dark:brightness-40"
       />
       <CardHeader>
@@ -56,7 +57,7 @@ export function CardProject({
       <CardFooter className="relative z-50 mt-auto gap-3">
         <TooltipProvider>
           {techStacks.map((tech) => (
-            <Tooltip key={tech.name}>
+            <Tooltip key={`${tech.name}-${tech.icon}`}>
               <TooltipTrigger
                 render={
                   <span
@@ -69,14 +70,14 @@ export function CardProject({
               >
                 <span className="size-6 dark:hidden">
                   <StackIcon
-                    name={tech.icon}
+                    name={tech.icon as IconName}
                     variant="light"
                     className="size-6"
                   />
                 </span>
                 <span className="hidden size-6 dark:block">
                   <StackIcon
-                    name={tech.icon}
+                    name={tech.icon as IconName}
                     variant="dark"
                     className="size-6"
                   />

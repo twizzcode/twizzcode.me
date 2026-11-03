@@ -27,15 +27,10 @@ import {
   IconUserFilled,
 } from "@tabler/icons-react"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
-import Link from "next/link"
+import Link from "@/components/navigation-link"
 import { Separator } from "./ui/separator"
 
 const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
   navMain: [
     {
       title: "Home",
@@ -87,8 +82,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     <Sidebar collapsible="icon" variant="floating" {...props}>
       <SidebarHeader className="flex flex-col items-center justify-center">
         <Avatar className="size-35 transition-all group-data-[collapsible=icon]:size-8">
-          <AvatarImage src="/avatars/shadcn.jpg" alt="twizzcode" />
-          <AvatarFallback>CN</AvatarFallback>
+          <AvatarImage src="/yafi.webp" alt="Yafi" />
+          <AvatarFallback>YF</AvatarFallback>
         </Avatar>
         <Link href="/">
           <h2 className="text-lg font-medium transition-all group-data-[collapsible=icon]:hidden group-data-[collapsible=icon]:text-[1px] lg:text-xl">
@@ -102,7 +97,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain items={data.navMain} />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser />
       </SidebarFooter>
     </Sidebar>
   )

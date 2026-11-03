@@ -147,3 +147,34 @@
     display: none;
   }
 }
+
+@keyframes route-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.route-progress-container {
+  opacity: 0;
+  animation: route-progress-show 0s linear 100ms forwards;
+}
+
+.route-progress {
+  transform-origin: left;
+  animation: route-progress 1s ease-out forwards;
+}
+
+@keyframes route-progress-show {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-progress {
+    animation: none;
+  }
+}

@@ -6,7 +6,7 @@ import Image from "next/image"
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto relative flex w-full flex-col p-4 pt-0 -mt-12 gap-4">
+    <div className="relative mx-auto -mt-12 flex w-full flex-col gap-4 pb-4">
       <PageSpotlight
         title="A Little About Me"
         description="A short introduction about my background, interests, and the way I build digital products."

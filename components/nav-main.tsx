@@ -6,7 +6,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import Link from "next/link"
+import Link from "@/components/navigation-link"
 import { usePathname } from "next/navigation"
 
 export function NavMain({
@@ -17,6 +17,7 @@ export function NavMain({
     url: string
     icon?: React.ReactNode
     activeIcon?: React.ReactNode
+    exact?: boolean
   }[]
 }) {
   const pathname = usePathname()
@@ -26,8 +27,8 @@ export function NavMain({
       <SidebarMenu className="gap-1.5">
         {items.map((item) => {
           const isActive =
-            item.url === "/"
-              ? pathname === "/"
+            item.exact || item.url === "/"
+              ? pathname === item.url
               : pathname === item.url || pathname.startsWith(`${item.url}/`)
 
           return (

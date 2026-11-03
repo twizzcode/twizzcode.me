@@ -5,7 +5,7 @@ import {
   IconHeart,
   IconMail,
 } from "@tabler/icons-react"
-import Link from "next/link"
+import Link from "@/components/navigation-link"
 
 const socialLinkClassName =
   "inline-flex items-center rounded-full border border-transparent p-2 transition-all duration-200 hover:-translate-y-0.5 hover:border-sidebar-border hover:bg-sidebar-accent/60 hover:text-foreground"

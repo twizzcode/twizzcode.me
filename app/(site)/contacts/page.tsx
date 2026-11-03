@@ -10,6 +10,7 @@ import {
   IconMail,
 } from "@tabler/icons-react"
 import type { ReactNode } from "react"
+import { getSiteSettings } from "@/lib/site-settings"
 
 type ContactCard = {
   title: string
@@ -22,14 +23,15 @@ type ContactCard = {
   decoration: ReactNode
 }
 
-export default function ContactsPage() {
+export default async function ContactsPage() {
+  const settings = await getSiteSettings()
   const contactCards: ContactCard[] = [
     {
       title: "Email",
       description:
         "Send me an email for projects, questions, or collaborations.",
       cta: "Send email",
-      href: "mailto:twizzcode@gmail.com",
+      href: `mailto:${settings.email}`,
       icon: <IconMail stroke={1.8} className="size-9" />,
       className: "from-red-700 via-red-700 to-red-900 text-red-50",
       span: "md:col-span-2",
@@ -44,7 +46,7 @@ export default function ContactsPage() {
       title: "Instagram",
       description: "Follow my latest updates and creative work on Instagram.",
       cta: "Visit Instagram",
-      href: "https://www.instagram.com/twizzcode/",
+      href: settings.instagram,
       icon: <IconBrandInstagram stroke={1.8} className="size-9" />,
       className: "from-fuchsia-700 via-pink-600 to-orange-500 text-pink-50",
       decoration: (
@@ -58,7 +60,7 @@ export default function ContactsPage() {
       title: "LinkedIn",
       description: "Connect with me and explore my professional experience.",
       cta: "Visit LinkedIn",
-      href: "https://www.linkedin.com/in/muhyafitaqq/",
+      href: settings.linkedin,
       icon: <IconBrandLinkedin stroke={1.8} className="size-9" />,
       className: "from-sky-800 via-sky-700 to-cyan-900 text-sky-50",
       decoration: (
@@ -72,7 +74,7 @@ export default function ContactsPage() {
       title: "TikTok",
       description: "Watch short coding content and development tips on TikTok.",
       cta: "Visit TikTok",
-      href: "https://www.tiktok.com/@yav.taqq",
+      href: settings.tiktok,
       icon: <IconBrandTiktok stroke={1.8} className="size-9" />,
       className: "from-zinc-700 via-zinc-800 to-zinc-950 text-zinc-100",
       decoration: (
@@ -86,7 +88,7 @@ export default function ContactsPage() {
       title: "GitHub",
       description: "Browse my open-source projects and code repositories.",
       cta: "Visit GitHub",
-      href: "https://github.com/twizzcode",
+      href: settings.github,
       icon: <IconBrandGithub stroke={1.8} className="size-9" />,
       className: "from-slate-800 via-slate-900 to-blue-950 text-slate-100",
       decoration: (
@@ -99,7 +101,7 @@ export default function ContactsPage() {
   ]
 
   return (
-    <div className="mx-auto relative flex w-full flex-col p-4 pt-0 -mt-12 gap-4">
+    <div className="relative mx-auto -mt-12 flex w-full flex-col gap-4 pb-4">
       <PageSpotlight
         title="Contacts"
         description="Get in touch for collaborations, projects, or a quick conversation."
@@ -107,7 +109,6 @@ export default function ContactsPage() {
 
       <section className="w-full space-y-5">
         <div className="space-y-4">
-
           <div className="grid gap-4 md:grid-cols-2">
             {contactCards.map((card) => (
               <article

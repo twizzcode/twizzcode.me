@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Separator } from "@/components/ui/separator"
 import { IconBrandGithubFilled, IconChartAreaFilled, IconChevronDown, IconHourglassFilled } from "@tabler/icons-react"
-import Link from "next/link"
+import Link from "@/components/navigation-link"
 
 const GITHUB_USERNAME = "twizzcode"
 
@@ -148,7 +148,7 @@ export default async function StatisticsPage({
   })
 
   return (
-    <div className="mx-auto relative flex w-full flex-col p-4 pt-0 -mt-12 gap-4">
+    <div className="relative mx-auto -mt-12 flex w-full flex-col gap-4 pb-4">
       <PageSpotlight
         title="Statistics"
         description="A quick overview of activity, progress, and development metrics."

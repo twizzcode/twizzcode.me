@@ -2,6 +2,9 @@
 
 import * as React from "react"
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
+import { IconMoon, IconSun } from "@tabler/icons-react"
+
+import { Button } from "@/components/ui/button"
 
 function ThemeProvider({
   children,
@@ -68,4 +71,21 @@ function ThemeHotkey() {
   return null
 }
 
-export { ThemeProvider }
+function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme()
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      title="Toggle theme"
+    >
+      <IconSun className="dark:hidden" aria-hidden="true" />
+      <IconMoon className="hidden dark:block" aria-hidden="true" />
+      <span className="sr-only">Toggle theme</span>
+    </Button>
+  )
+}
+
+export { ThemeProvider, ThemeToggle }
