@@ -1,0 +1,40 @@
+import { headers } from "next/headers"
+import { redirect } from "next/navigation"
+
+import { AdminSidebar } from "@/components/admin-sidebar"
+import { ThemeToggle } from "@/components/theme-provider"
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar"
+import { auth } from "@/lib/auth"
+
+export default async function AdminLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode
+}>) {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
+
+  if (!session) redirect("/login")
+  if (session.user.role !== "admin") redirect("/")
+
+  return (
+    <SidebarProvider className="mx-auto max-w-5xl">
+      <AdminSidebar className="z-20 data-[side=left]:left-[max(0px,calc((100vw-64rem)/2))]" />
+      <SidebarInset>
+        <header className="sticky top-4 z-20 mx-4 flex h-14 items-center justify-between rounded-xl border bg-sidebar px-4 sm:mx-0">
+          <span className="text-sm font-semibold">Admin</span>
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            <SidebarTrigger />
+          </div>
+        </header>
+        <main className="mx-4 sm:mx-0">{children}</main>
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}

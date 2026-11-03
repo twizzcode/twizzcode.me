@@ -1,0 +1,77 @@
+"use client"
+
+import * as React from "react"
+import {
+  IconArticle,
+  IconArticleFilled,
+  IconHome,
+  IconHomeFilled,
+  IconPhoneCall,
+  IconPhoneCallFilled,
+  IconFolderOpen,
+  IconFolderOpenFilled,
+} from "@tabler/icons-react"
+
+import { NavMain } from "@/components/nav-main"
+import { NavUser } from "@/components/nav-user"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Separator } from "@/components/ui/separator"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+} from "@/components/ui/sidebar"
+
+const adminNavigation = [
+  {
+    title: "Home",
+    url: "/admin",
+    icon: <IconHome />,
+    activeIcon: <IconHomeFilled />,
+    exact: true,
+  },
+  {
+    title: "Posts",
+    url: "/admin/posts",
+    icon: <IconArticle />,
+    activeIcon: <IconArticleFilled />,
+  },
+  {
+    title: "Projects",
+    url: "/admin/projects",
+    icon: <IconFolderOpen />,
+    activeIcon: <IconFolderOpenFilled />,
+  },
+  {
+    title: "Contact",
+    url: "/admin/contact",
+    icon: <IconPhoneCall />,
+    activeIcon: <IconPhoneCallFilled />,
+  },
+]
+
+export function AdminSidebar({
+  ...props
+}: React.ComponentProps<typeof Sidebar>) {
+  return (
+    <Sidebar collapsible="icon" variant="floating" {...props}>
+      <SidebarHeader className="flex flex-col items-center justify-center">
+        <Avatar className="size-35 transition-all group-data-[collapsible=icon]:size-8">
+          <AvatarImage src="/yafi.webp" alt="Yafi" />
+          <AvatarFallback>YF</AvatarFallback>
+        </Avatar>
+        <h2 className="text-lg font-medium transition-all group-data-[collapsible=icon]:hidden group-data-[collapsible=icon]:text-[1px] lg:text-xl">
+          Twizz Code 🍉
+        </h2>
+      </SidebarHeader>
+      <Separator className="my-4 group-data-[collapsible=icon]:my-0" />
+      <SidebarContent>
+        <NavMain items={adminNavigation} />
+      </SidebarContent>
+      <SidebarFooter>
+        <NavUser />
+      </SidebarFooter>
+    </Sidebar>
+  )
+}
