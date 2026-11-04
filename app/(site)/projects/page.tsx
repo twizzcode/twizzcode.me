@@ -29,12 +29,36 @@ export const metadata: Metadata = createPageMetadata({
   path: "/projects",
 })
 
+const defaultProjectTypes = ["Web", "Mobile", "UI/UX"]
+const defaultProjectCategories = [
+  "Personal Project",
+  "Freelance",
+  "Internship",
+  "Competition",
+]
+
+function optionsWithCounts(defaults: string[], values: string[]) {
+  const options = [...new Set([...defaults, ...values])]
+  return options.map((label) => ({
+    label,
+    count: values.filter((value) => value === label).length,
+  }))
+}
+
 export default async function ProjectsPage() {
   const publishedProjects = await db
     .select()
     .from(projects)
     .where(eq(projects.published, true))
     .orderBy(desc(projects.createdAt))
+  const typeOptions = optionsWithCounts(
+    defaultProjectTypes,
+    publishedProjects.map((project) => project.type)
+  )
+  const categoryOptions = optionsWithCounts(
+    defaultProjectCategories,
+    publishedProjects.map((project) => project.category)
+  )
 
   return (
     <div className="relative mx-auto -mt-12 flex w-full flex-col gap-4 pb-4">
@@ -57,53 +81,72 @@ export default async function ProjectsPage() {
 
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<Button variant="outline" className="h-10 sm:w-36" />}
+              render={
+                <Button variant="outline" className="h-10 gap-3 sm:w-40" />
+              }
             >
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {publishedProjects.length}
+              </span>
               Type
               <IconChevronDown className="ml-auto" aria-hidden="true" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="sm:w-40">
               <DropdownMenuRadioGroup defaultValue="all">
                 <DropdownMenuLabel>Project type</DropdownMenuLabel>
                 <DropdownMenuRadioItem value="all">
+                  <span className="w-5 text-xs text-muted-foreground tabular-nums">
+                    {publishedProjects.length}
+                  </span>
                   All types
                 </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="web">Web</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="mobile">
-                  Mobile
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="ui-ux">
-                  UI/UX
-                </DropdownMenuRadioItem>
+                {typeOptions.map((option) => (
+                  <DropdownMenuRadioItem
+                    key={option.label}
+                    value={option.label}
+                  >
+                    <span className="w-5 text-xs text-muted-foreground tabular-nums">
+                      {option.count}
+                    </span>
+                    {option.label}
+                  </DropdownMenuRadioItem>
+                ))}
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
 
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<Button variant="outline" className="h-10 sm:w-44" />}
+              render={
+                <Button variant="outline" className="h-10 gap-3 sm:w-52" />
+              }
             >
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {publishedProjects.length}
+              </span>
               Category
               <IconChevronDown className="ml-auto" aria-hidden="true" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="sm:w-52">
               <DropdownMenuRadioGroup defaultValue="all">
                 <DropdownMenuLabel>Project category</DropdownMenuLabel>
                 <DropdownMenuRadioItem value="all">
+                  <span className="w-5 text-xs text-muted-foreground tabular-nums">
+                    {publishedProjects.length}
+                  </span>
                   All categories
                 </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="personal">
-                  Personal Project
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="freelance">
-                  Freelance
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="internship">
-                  Internship
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="competition">
-                  Competition
-                </DropdownMenuRadioItem>
+                {categoryOptions.map((option) => (
+                  <DropdownMenuRadioItem
+                    key={option.label}
+                    value={option.label}
+                  >
+                    <span className="w-5 text-xs text-muted-foreground tabular-nums">
+                      {option.count}
+                    </span>
+                    {option.label}
+                  </DropdownMenuRadioItem>
+                ))}
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>

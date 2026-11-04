@@ -41,7 +41,7 @@ export function CardProject({
       <div className="absolute inset-x-0 top-0 z-30 aspect-video bg-black/35" />
       <Image
         src={imageUrl}
-        alt="Event cover"
+        alt={`${title} project cover`}
         width={512}
         height={512}
         unoptimized
@@ -51,10 +51,14 @@ export function CardProject({
         <Badge variant="secondary" className="absolute top-4 right-4 z-30">
           {kategory}
         </Badge>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
+        <CardTitle className="line-clamp-1" title={title}>
+          {title}
+        </CardTitle>
+        <CardDescription className="line-clamp-2" title={description}>
+          {description}
+        </CardDescription>
       </CardHeader>
-      <CardFooter className="relative z-50 mt-auto gap-3">
+      <CardFooter className="relative z-50 mt-auto shrink-0 gap-3 overflow-x-auto">
         <TooltipProvider>
           {techStacks.map((tech) => (
             <Tooltip key={`${tech.name}-${tech.icon}`}>
