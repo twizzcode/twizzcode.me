@@ -268,6 +268,7 @@ export function ProjectForm({ project, error }: ProjectFormProps) {
         </CardHeader>
         <CardContent>
           <CoverUpload
+            folder="projects"
             value={cover}
             onChange={setCover}
             onConvertingChange={setConverting}

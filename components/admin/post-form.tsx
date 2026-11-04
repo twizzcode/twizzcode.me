@@ -133,6 +133,7 @@ export function PostForm({ post, error }: PostFormProps) {
         </CardHeader>
         <CardContent>
           <CoverUpload
+            folder="posts"
             value={cover}
             onChange={setCover}
             onConvertingChange={setConverting}

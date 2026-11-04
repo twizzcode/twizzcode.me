@@ -30,15 +30,6 @@ function canvasToWebp(canvas: HTMLCanvasElement, quality: number) {
   })
 }
 
-function blobToDataUrl(blob: Blob) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(String(reader.result))
-    reader.onerror = () => reject(new Error("Could not read converted image."))
-    reader.readAsDataURL(blob)
-  })
-}
-
 async function convertCover(file: File) {
   if (!ALLOWED_IMAGE_TYPES.has(file.type))
     throw new Error("Use JPEG, PNG, WebP, or AVIF.")
@@ -58,7 +49,7 @@ async function convertCover(file: File) {
   // ponytail: Temporary DB data URL caps output at 1.5 MB; replace return value with R2 upload URL when credentials exist.
   for (const quality of [0.82, 0.68, 0.5]) {
     const webp = await canvasToWebp(canvas, quality)
-    if (webp.size <= MAX_WEBP_SIZE) return blobToDataUrl(webp)
+    if (webp.size <= MAX_WEBP_SIZE) return webp
   }
   throw new Error("Converted image is still too large. Use a smaller image.")
 }
@@ -67,10 +58,16 @@ export function CoverUpload({
   value,
   onChange,
   onConvertingChange,
+  required = true,
+  contain = false,
+  folder,
 }: {
   value: string
   onChange: (value: string) => void
   onConvertingChange: (converting: boolean) => void
+  required?: boolean
+  contain?: boolean
+  folder: "posts" | "projects" | "achievements"
 }) {
   const [error, setError] = useState("")
   const [converting, setConverting] = useState(false)
@@ -89,7 +86,7 @@ export function CoverUpload({
             alt="Cover preview"
             fill
             unoptimized
-            className="object-cover"
+            className={contain ? "object-contain p-3" : "object-cover"}
           />
         </div>
       ) : (
@@ -103,7 +100,7 @@ export function CoverUpload({
           id="cover-file"
           type="file"
           accept="image/jpeg,image/png,image/webp,image/avif"
-          required={!value}
+          required={required && !value}
           disabled={converting}
           onChange={async (event) => {
             const file = event.target.files?.[0]
@@ -111,7 +108,22 @@ export function CoverUpload({
             setConversionState(true)
             setError("")
             try {
-              onChange(await convertCover(file))
+              const webp = await convertCover(file)
+              const formData = new FormData()
+              formData.set("file", webp, "image.webp")
+              formData.set("folder", folder)
+              const response = await fetch("/api/admin/uploads", {
+                method: "POST",
+                body: formData,
+              })
+              const result = (await response.json()) as {
+                url?: string
+                error?: string
+              }
+              if (!response.ok || !result.url) {
+                throw new Error(result.error || "Image upload failed.")
+              }
+              onChange(result.url)
             } catch (conversionError) {
               setError(
                 conversionError instanceof Error
@@ -126,8 +138,8 @@ export function CoverUpload({
         />
         <FieldDescription>
           {converting
-            ? "Converting to WebP..."
-            : "JPEG, PNG, WebP, or AVIF. Maximum source size 10 MB."}
+            ? "Converting and uploading to R2..."
+            : "JPEG, PNG, WebP, or AVIF. Converted WebP is stored in R2."}
         </FieldDescription>
         {error && (
           <p role="alert" className="text-sm text-destructive">
