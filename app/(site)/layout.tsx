@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { IconHome } from "@tabler/icons-react"
 
 import { AppSidebar } from "@/components/app-sidebar"
+import { GoogleAnalyticsTracker } from "@/components/google-analytics-tracker"
 import Link from "@/components/navigation-link"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeaderContent } from "@/components/site-header-content"
@@ -14,6 +15,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { siteDescription, siteName, siteTitle, siteUrl } from "@/lib/seo"
+import { getTrackedAnalyticsWebsite } from "@/lib/google-analytics"
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
@@ -52,41 +54,48 @@ export const metadata: Metadata = {
   },
 }
 
-export default function SiteLayout({
+export default async function SiteLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const trackedWebsite = await getTrackedAnalyticsWebsite()
+
   return (
-    <SidebarProvider className="mx-auto max-w-5xl">
-      <AppSidebar className="z-20 data-[side=left]:left-[max(0px,calc((100vw-64rem)/2))]" />
-      <SidebarInset>
-        <header className="sticky top-4 z-20 mx-4 flex h-14 items-center justify-between rounded-xl border bg-sidebar px-4 sm:mx-0">
-          <div className="flex min-w-0 items-center gap-2">
-            <Link
-              href="/"
-              className={buttonVariants({
-                variant: "ghost",
-                size: "icon-sm",
-              })}
-            >
-              <IconHome aria-hidden="true" />
-              <span className="sr-only">Home</span>
-            </Link>
-            <Separator
-              orientation="vertical"
-              className="mr-2 data-vertical:h-4 data-vertical:self-auto"
-            />
-            <SiteHeaderContent />
-          </div>
-          <div className="flex items-center gap-1">
-            <ThemeToggle />
-            <SidebarTrigger />
-          </div>
-        </header>
-        <main className="mx-4 sm:mx-0">{children}</main>
-        <SiteFooter />
-      </SidebarInset>
-    </SidebarProvider>
+    <>
+      <SidebarProvider className="mx-auto max-w-5xl">
+        <AppSidebar className="z-20 data-[side=left]:left-[max(0px,calc((100vw-64rem)/2))]" />
+        <SidebarInset>
+          <header className="sticky top-4 z-20 mx-4 flex h-14 items-center justify-between rounded-xl border bg-sidebar px-4 sm:mx-0">
+            <div className="flex min-w-0 items-center gap-2">
+              <Link
+                href="/"
+                className={buttonVariants({
+                  variant: "ghost",
+                  size: "icon-sm",
+                })}
+              >
+                <IconHome aria-hidden="true" />
+                <span className="sr-only">Home</span>
+              </Link>
+              <Separator
+                orientation="vertical"
+                className="mr-2 data-vertical:h-4 data-vertical:self-auto"
+              />
+              <SiteHeaderContent />
+            </div>
+            <div className="flex items-center gap-1">
+              <ThemeToggle />
+              <SidebarTrigger />
+            </div>
+          </header>
+          <main className="mx-4 sm:mx-0">{children}</main>
+          <SiteFooter />
+        </SidebarInset>
+      </SidebarProvider>
+      {trackedWebsite && (
+        <GoogleAnalyticsTracker measurementId={trackedWebsite.measurementId} />
+      )}
+    </>
   )
 }

@@ -12,6 +12,8 @@ import {
   IconFolderOpenFilled,
   IconAward,
   IconAwardFilled,
+  IconChartBar,
+  IconChartAreaFilled,
 } from "@tabler/icons-react"
 
 import { NavMain } from "@/components/nav-main"
@@ -50,6 +52,12 @@ const adminNavigation = [
     url: "/admin/achievements",
     icon: <IconAward />,
     activeIcon: <IconAwardFilled />,
+  },
+  {
+    title: "Analytics",
+    url: "/admin/analytics",
+    icon: <IconChartBar />,
+    activeIcon: <IconChartAreaFilled />,
   },
   {
     title: "Contact",

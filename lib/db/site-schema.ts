@@ -73,3 +73,20 @@ export const achievements = pgTable("achievement", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 })
+
+export const analyticsWebsites = pgTable(
+  "analytics_website",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    measurementId: text("measurement_id").notNull(),
+    propertyId: text("property_id"),
+    tracked: boolean("tracked").default(false).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("analytics_website_measurement_id_idx").on(table.measurementId),
+    uniqueIndex("analytics_website_property_id_idx").on(table.propertyId),
+  ]
+)

@@ -3,12 +3,13 @@
 import { headers } from "next/headers"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
-import { eq, like } from "drizzle-orm"
+import { eq, like, ne } from "drizzle-orm"
 
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
 import {
   achievements,
+  analyticsWebsites,
   posts,
   projects,
   siteSettings,
@@ -19,6 +20,10 @@ import { defaultSiteSettings } from "@/lib/site-settings"
 import { skills } from "@/lib/skills"
 import { slugifyPostTitle } from "@/lib/posts"
 import { validPostContent } from "@/lib/post-content"
+import {
+  extractMeasurementId,
+  findGoogleAnalyticsProperty,
+} from "@/lib/google-analytics"
 
 export type SettingsActionState = { message: string; error?: boolean }
 
@@ -472,4 +477,121 @@ export async function saveContacts(
   revalidatePath("/contacts")
   revalidatePath("/admin/contact")
   return { message: "Contacts saved." }
+}
+
+export async function saveAnalyticsWebsite(
+  _state: SettingsActionState,
+  formData: FormData
+): Promise<SettingsActionState> {
+  await requireAdmin()
+  const measurementId = extractMeasurementId(field(formData, "tag"))
+  if (!measurementId) {
+    return {
+      message: "Paste a valid Google tag containing a G- measurement ID.",
+      error: true,
+    }
+  }
+
+  const resolved = await findGoogleAnalyticsProperty(measurementId)
+  const [existing] = await db
+    .select()
+    .from(analyticsWebsites)
+    .where(eq(analyticsWebsites.measurementId, measurementId))
+    .limit(1)
+
+  if (resolved) {
+    const [propertyOwner] = await db
+      .select({ id: analyticsWebsites.id })
+      .from(analyticsWebsites)
+      .where(eq(analyticsWebsites.propertyId, resolved.propertyId))
+      .limit(1)
+    if (propertyOwner && propertyOwner.id !== existing?.id) {
+      return {
+        message: "This GA4 property is already connected to another tag.",
+        error: true,
+      }
+    }
+  }
+
+  if (existing) {
+    await db
+      .update(analyticsWebsites)
+      .set({
+        name: resolved?.name ?? existing.name,
+        propertyId: resolved?.propertyId ?? existing.propertyId,
+        updatedAt: new Date(),
+      })
+      .where(eq(analyticsWebsites.id, existing.id))
+  } else {
+    const [first] = await db
+      .select({ id: analyticsWebsites.id })
+      .from(analyticsWebsites)
+      .limit(1)
+    await db.insert(analyticsWebsites).values({
+      id: crypto.randomUUID(),
+      name: resolved?.name ?? measurementId,
+      measurementId,
+      propertyId: resolved?.propertyId ?? null,
+      tracked: !first,
+    })
+  }
+
+  revalidatePath("/admin/analytics")
+  revalidatePath("/statistics")
+  revalidatePath("/", "layout")
+  return resolved
+    ? { message: `${resolved.name} connected.` }
+    : {
+        message:
+          "Tag saved, but Property ID could not be resolved. Check service account access, then submit this tag again.",
+        error: true,
+      }
+}
+
+export async function trackAnalyticsWebsite(id: string) {
+  await requireAdmin()
+  const [website] = await db
+    .select({ id: analyticsWebsites.id })
+    .from(analyticsWebsites)
+    .where(eq(analyticsWebsites.id, id))
+    .limit(1)
+  if (!website) return
+
+  await db.batch([
+    db
+      .update(analyticsWebsites)
+      .set({ tracked: false, updatedAt: new Date() })
+      .where(ne(analyticsWebsites.id, id)),
+    db
+      .update(analyticsWebsites)
+      .set({ tracked: true, updatedAt: new Date() })
+      .where(eq(analyticsWebsites.id, id)),
+  ])
+  revalidatePath("/admin/analytics")
+  revalidatePath("/", "layout")
+}
+
+export async function deleteAnalyticsWebsite(id: string) {
+  await requireAdmin()
+  const [website] = await db
+    .select({ tracked: analyticsWebsites.tracked })
+    .from(analyticsWebsites)
+    .where(eq(analyticsWebsites.id, id))
+    .limit(1)
+  await db.delete(analyticsWebsites).where(eq(analyticsWebsites.id, id))
+  if (website?.tracked) {
+    const [replacement] = await db
+      .select({ id: analyticsWebsites.id })
+      .from(analyticsWebsites)
+      .limit(1)
+    if (replacement) {
+      await db
+        .update(analyticsWebsites)
+        .set({ tracked: true, updatedAt: new Date() })
+        .where(eq(analyticsWebsites.id, replacement.id))
+    }
+  }
+  revalidatePath("/admin/analytics")
+  revalidatePath("/statistics")
+  revalidatePath("/", "layout")
 }
