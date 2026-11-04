@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "bun lib/posts.test.ts && bun lib/r2.test.ts",
+    "test": "bun lib/posts.test.ts && bun lib/achievements.test.ts && bun lib/r2.test.ts",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",

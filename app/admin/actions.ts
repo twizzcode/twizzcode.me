@@ -8,11 +8,13 @@ import { eq, like } from "drizzle-orm"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
 import {
+  achievements,
   posts,
   projects,
   siteSettings,
   type ProjectStack,
 } from "@/lib/db/site-schema"
+import { achievementTypes, parseAchievementTags } from "@/lib/achievements"
 import { defaultSiteSettings } from "@/lib/site-settings"
 import { skills } from "@/lib/skills"
 import { slugifyPostTitle } from "@/lib/posts"
@@ -254,6 +256,124 @@ export async function deleteProject(id: string) {
   revalidatePath("/projects")
   revalidatePath(`/projects/${project.slug}`)
   revalidatePath("/admin/projects")
+}
+
+function achievementInput(formData: FormData) {
+  return {
+    title: field(formData, "title"),
+    type: field(formData, "type"),
+    issuer: field(formData, "issuer"),
+    date: field(formData, "date"),
+    reference: field(formData, "reference") || null,
+    image: field(formData, "image") || null,
+    tags: parseAchievementTags(field(formData, "tags")),
+    description: field(formData, "description"),
+    published: formData.get("published") === "on",
+  }
+}
+
+function validateAchievement(achievement: ReturnType<typeof achievementInput>) {
+  if (
+    !achievement.title ||
+    !achievement.issuer ||
+    !achievement.date ||
+    !achievement.description
+  ) {
+    return "Complete all required fields."
+  }
+  if (
+    achievement.title.length > 200 ||
+    achievement.issuer.length > 200 ||
+    achievement.date.length > 100 ||
+    (achievement.reference?.length ?? 0) > 200 ||
+    achievement.description.length > 2_000
+  ) {
+    return "Achievement information is too long."
+  }
+  if (!achievementTypes.some((type) => type === achievement.type)) {
+    return "Select a valid achievement type."
+  }
+  if (
+    achievement.tags.length > 20 ||
+    achievement.tags.some((tag) => tag.length > 100)
+  ) {
+    return "Use at most 20 tags, each under 100 characters."
+  }
+  if (achievement.image) {
+    const webpDataUrl = /^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(
+      achievement.image
+    )
+    const localWebp = /^\/[^?#]+\.webp(?:[?#].*)?$/i.test(achievement.image)
+    if (!webpDataUrl && !localWebp && !validWebUrl(achievement.image)) {
+      return "Upload a valid achievement image."
+    }
+    if (achievement.image.length > 2_100_000) {
+      return "Achievement image is too large."
+    }
+  }
+}
+
+export async function saveAchievement(formData: FormData) {
+  await requireAdmin()
+  const id = field(formData, "id")
+  const input = achievementInput(formData)
+  const error = validateAchievement(input)
+  if (error) {
+    redirect(
+      `/admin/achievements/${id || "new"}?error=${encodeURIComponent(error)}`
+    )
+  }
+
+  const achievement = {
+    ...input,
+    type: input.type as (typeof achievementTypes)[number],
+  }
+  if (id) {
+    const [current] = await db
+      .select({ id: achievements.id })
+      .from(achievements)
+      .where(eq(achievements.id, id))
+      .limit(1)
+    if (!current) {
+      redirect("/admin/achievements?error=Achievement%20not%20found.")
+    }
+    await db
+      .update(achievements)
+      .set({ ...achievement, updatedAt: new Date() })
+      .where(eq(achievements.id, id))
+  } else {
+    await db
+      .insert(achievements)
+      .values({ id: crypto.randomUUID(), ...achievement })
+  }
+
+  revalidatePath("/achievements")
+  revalidatePath("/admin/achievements")
+  redirect("/admin/achievements")
+}
+
+export async function toggleAchievement(id: string) {
+  await requireAdmin()
+  const [achievement] = await db
+    .select({ published: achievements.published })
+    .from(achievements)
+    .where(eq(achievements.id, id))
+    .limit(1)
+  if (!achievement) return
+
+  await db
+    .update(achievements)
+    .set({ published: !achievement.published, updatedAt: new Date() })
+    .where(eq(achievements.id, id))
+  revalidatePath("/achievements")
+  revalidatePath("/admin/achievements")
+}
+
+export async function deleteAchievement(id: string) {
+  await requireAdmin()
+  await db.delete(achievements).where(eq(achievements.id, id))
+  revalidatePath("/achievements")
+  revalidatePath("/admin/achievements")
 }
 
 export async function savePost(formData: FormData) {

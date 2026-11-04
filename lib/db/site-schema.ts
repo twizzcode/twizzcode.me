@@ -7,6 +7,8 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core"
 
+import type { AchievementType } from "@/lib/achievements"
+
 export const siteSettings = pgTable("site_settings", {
   id: text("id").primaryKey(),
   skills: jsonb("skills").$type<string[]>().notNull(),
@@ -56,3 +58,18 @@ export const projects = pgTable(
   },
   (table) => [uniqueIndex("project_slug_idx").on(table.slug)]
 )
+
+export const achievements = pgTable("achievement", {
+  id: text("id").primaryKey(),
+  title: text("title").notNull(),
+  type: text("type").$type<AchievementType>().notNull(),
+  issuer: text("issuer").notNull(),
+  date: text("date").notNull(),
+  reference: text("reference"),
+  image: text("image"),
+  tags: jsonb("tags").$type<string[]>().notNull(),
+  description: text("description").notNull(),
+  published: boolean("published").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+})
