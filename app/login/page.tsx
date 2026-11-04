@@ -1,6 +1,13 @@
+import type { Metadata } from "next"
+
 import { LoginForm } from "@/components/login-form"
 import { IconLayoutRows } from "@tabler/icons-react"
 import Link from "next/link"
+
+export const metadata: Metadata = {
+  title: { absolute: "Login" },
+  robots: { index: false, follow: false },
+}
 
 export default function LoginPage() {
   return (

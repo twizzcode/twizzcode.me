@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import { notFound } from "next/navigation"
 import { and, eq } from "drizzle-orm"
+import { cache } from "react"
 import StackIcon, { type IconName } from "tech-stack-icons"
 import {
   IconArrowLeft,
@@ -22,10 +23,11 @@ import {
 } from "@/components/ui/tooltip"
 import { db } from "@/lib/db"
 import { projects } from "@/lib/db/site-schema"
+import { createPageMetadata } from "@/lib/seo"
 
 type ProjectPageProps = { params: Promise<{ slug: string }> }
 
-async function getProject(slug: string) {
+const getProject = cache(async (slug: string) => {
   return (
     await db
       .select()
@@ -33,15 +35,20 @@ async function getProject(slug: string) {
       .where(and(eq(projects.slug, slug), eq(projects.published, true)))
       .limit(1)
   )[0]
-}
+})
 
 export async function generateMetadata({
   params,
 }: ProjectPageProps): Promise<Metadata> {
   const project = await getProject((await params).slug)
   return project
-    ? { title: project.title, description: project.description }
-    : {}
+    ? createPageMetadata({
+        title: project.title,
+        description: project.description,
+        path: `/projects/${project.slug}`,
+        image: project.cover,
+      })
+    : { title: "Project not found", robots: { index: false, follow: false } }
 }
 
 export default async function ProjectDetailPage({ params }: ProjectPageProps) {

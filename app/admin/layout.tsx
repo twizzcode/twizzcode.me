@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
@@ -9,6 +10,11 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { auth } from "@/lib/auth"
+
+export const metadata: Metadata = {
+  title: { absolute: "Admin" },
+  robots: { index: false, follow: false, noarchive: true, nocache: true },
+}
 
 export default async function AdminLayout({
   children,

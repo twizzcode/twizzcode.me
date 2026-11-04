@@ -1,3 +1,5 @@
+import type { Metadata } from "next"
+
 import PageSpotlight from "@/components/page-spotlight"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -11,6 +13,14 @@ import {
 } from "@tabler/icons-react"
 import type { ReactNode } from "react"
 import { getSiteSettings } from "@/lib/site-settings"
+import { createPageMetadata } from "@/lib/seo"
+
+export const metadata: Metadata = createPageMetadata({
+  title: "Contact",
+  description:
+    "Contact Muhammad Yafi' Taqiyuddin for software projects, collaboration, or questions.",
+  path: "/contacts",
+})
 
 type ContactCard = {
   title: string

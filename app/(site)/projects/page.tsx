@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { desc, eq } from "drizzle-orm"
 import { IconChevronDown, IconSearch } from "@tabler/icons-react"
 
@@ -19,6 +20,14 @@ import {
 } from "@/components/ui/input-group"
 import { db } from "@/lib/db"
 import { projects } from "@/lib/db/site-schema"
+import { createPageMetadata } from "@/lib/seo"
+
+export const metadata: Metadata = createPageMetadata({
+  title: "Projects",
+  description:
+    "Explore selected web, mobile, and product projects built by Muhammad Yafi' Taqiyuddin.",
+  path: "/projects",
+})
 
 export default async function ProjectsPage() {
   const publishedProjects = await db

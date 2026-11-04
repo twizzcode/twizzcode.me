@@ -1,8 +1,18 @@
+import type { Metadata } from "next"
+
 import PageSpotlight from "@/components/page-spotlight"
 import { Card } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { IconSchoolFilled, IconSitemapFilled } from "@tabler/icons-react"
 import Image from "next/image"
+import { createPageMetadata } from "@/lib/seo"
+
+export const metadata: Metadata = createPageMetadata({
+  title: "About",
+  description:
+    "Learn about Muhammad Yafi' Taqiyuddin, his background, education, interests, and approach to building digital products.",
+  path: "/about",
+})
 
 export default function AboutPage() {
   return (
@@ -12,17 +22,26 @@ export default function AboutPage() {
         description="A short introduction about my background, interests, and the way I build digital products."
       />
 
-      <section className="gap-4 flex flex-col">
+      <section className="flex flex-col gap-4">
         <p className="text-muted-foreground">
-          Hello, I&apos;m Muhammad Yafi&apos; Taqiyuddin. I&apos;m a Software Engineer and UI/UX Designer, as well as an Informatics Engineering student at Universitas Negeri Semarang who enjoys building digital products that feel polished, useful, and worth coming back to.
+          Hello, I&apos;m Muhammad Yafi&apos; Taqiyuddin. I&apos;m a Software
+          Engineer and UI/UX Designer, as well as an Informatics Engineering
+          student at Universitas Negeri Semarang who enjoys building digital
+          products that feel polished, useful, and worth coming back to.
         </p>
 
         <p className="text-muted-foreground">
-          My main focus is creating web platforms and mobile apps that are functional, efficient, and comfortable to use. I enjoy blending design thinking with programming logic using modern tools such as Next.js, TypeScript, Tailwind CSS, and React Native.
+          My main focus is creating web platforms and mobile apps that are
+          functional, efficient, and comfortable to use. I enjoy blending design
+          thinking with programming logic using modern tools such as Next.js,
+          TypeScript, Tailwind CSS, and React Native.
         </p>
 
         <p className="text-muted-foreground">
-          I believe meaningful work often starts with curiosity, thoughtful conversations, and a shared willingness to grow. Because of that, I am always open to exchanging ideas, collaborating on projects, or simply talking about technology, design, and digital products.
+          I believe meaningful work often starts with curiosity, thoughtful
+          conversations, and a shared willingness to grow. Because of that, I am
+          always open to exchanging ideas, collaborating on projects, or simply
+          talking about technology, design, and digital products.
         </p>
       </section>
 
@@ -30,14 +49,12 @@ export default function AboutPage() {
 
       <section>
         <div className="flex flex-col gap-4">
-          <div className="gap-4 flex flex-col">
+          <div className="flex flex-col gap-4">
             <h4 className="flex items-center gap-2 font-bold">
               <IconSchoolFilled className="size-5" />
               My Educations
             </h4>
-            <p className="text-muted-foreground">
-              My educational journey.
-            </p>
+            <p className="text-muted-foreground">My educational journey.</p>
           </div>
 
           <div>
@@ -77,13 +94,14 @@ export default function AboutPage() {
 
       <section>
         <div className="flex flex-col gap-4">
-          <div className="gap-4 flex flex-col">
+          <div className="flex flex-col gap-4">
             <h4 className="flex items-center gap-2 font-bold">
               <IconSitemapFilled className="size-5" />
               My Experience
             </h4>
             <p className="text-muted-foreground">
-              My collaborative and hands-on experience across teams and communities.
+              My collaborative and hands-on experience across teams and
+              communities.
             </p>
           </div>
 

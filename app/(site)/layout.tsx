@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { IconHome } from "@tabler/icons-react"
 
 import { AppSidebar } from "@/components/app-sidebar"
@@ -12,6 +13,44 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
+import { siteDescription, siteName, siteTitle, siteUrl } from "@/lib/seo"
+
+export const metadata: Metadata = {
+  metadataBase: siteUrl,
+  title: {
+    default: siteTitle,
+    template: `%s | ${siteName}`,
+  },
+  description: siteDescription,
+  applicationName: siteName,
+  authors: [{ name: "Muhammad Yafi' Taqiyuddin", url: "/about" }],
+  creator: "Muhammad Yafi' Taqiyuddin",
+  publisher: siteName,
+  keywords: [
+    "Muhammad Yafi Taqiyuddin",
+    "Twizzcode",
+    "Software Engineer",
+    "Web Developer",
+    "Mobile Developer",
+  ],
+  openGraph: {
+    title: siteTitle,
+    description: siteDescription,
+    url: "/",
+    siteName,
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: siteTitle,
+    description: siteDescription,
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+}
 
 export default function SiteLayout({
   children,

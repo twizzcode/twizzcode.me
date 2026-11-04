@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { desc, eq } from "drizzle-orm"
 import { IconCalendar } from "@tabler/icons-react"
 import Image from "next/image"
@@ -7,6 +8,14 @@ import PageSpotlight from "@/components/page-spotlight"
 import { Card } from "@/components/ui/card"
 import { db } from "@/lib/db"
 import { posts } from "@/lib/db/site-schema"
+import { createPageMetadata } from "@/lib/seo"
+
+export const metadata: Metadata = createPageMetadata({
+  title: "Posts",
+  description:
+    "Read notes, tutorials, and thoughts about software development from Muhammad Yafi' Taqiyuddin.",
+  path: "/posts",
+})
 
 export default async function PostsPage() {
   const publishedPosts = await db
@@ -42,12 +51,18 @@ export default async function PostsPage() {
                 />
               </div>
               <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
-                <h2 className="text-base font-semibold sm:text-lg">{post.title}</h2>
-                <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{post.excerpt}</p>
+                <h2 className="text-base font-semibold sm:text-lg">
+                  {post.title}
+                </h2>
+                <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                  {post.excerpt}
+                </p>
                 <div className="mt-auto flex items-center gap-1.5 pt-3 text-xs text-muted-foreground">
                   <IconCalendar className="size-4" aria-hidden="true" />
                   <time dateTime={post.createdAt.toISOString()}>
-                    {post.createdAt.toLocaleDateString("en-US", { dateStyle: "long" })}
+                    {post.createdAt.toLocaleDateString("en-US", {
+                      dateStyle: "long",
+                    })}
                   </time>
                 </div>
               </div>
@@ -55,7 +70,9 @@ export default async function PostsPage() {
           </Link>
         ))}
         {publishedPosts.length === 0 && (
-          <p className="rounded-xl border p-8 text-center text-muted-foreground">No posts published yet.</p>
+          <p className="rounded-xl border p-8 text-center text-muted-foreground">
+            No posts published yet.
+          </p>
         )}
       </section>
     </div>

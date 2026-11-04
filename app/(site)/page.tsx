@@ -1,3 +1,5 @@
+import type { Metadata } from "next"
+
 import PageSpotlight from "@/components/page-spotlight"
 import { CardProject } from "@/components/shared/card-project"
 import { Button } from "@/components/ui/button"
@@ -10,6 +12,14 @@ import {
 import StackIcon from "tech-stack-icons"
 import { getSiteSettings } from "@/lib/site-settings"
 import { skills } from "@/lib/skills"
+import { createPageMetadata, siteDescription, siteTitle } from "@/lib/seo"
+
+export const metadata: Metadata = createPageMetadata({
+  title: siteTitle,
+  description: siteDescription,
+  path: "/",
+  absoluteTitle: true,
+})
 
 export default async function Page() {
   const settings = await getSiteSettings()
