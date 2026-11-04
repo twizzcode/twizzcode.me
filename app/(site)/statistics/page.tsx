@@ -1,3 +1,5 @@
+import type { Metadata } from "next"
+
 import PageSpotlight from "@/components/page-spotlight"
 import { AnalyticsChart } from "@/components/shared/analytics-chart"
 import { WakaTimeChart } from "@/components/shared/wakatime-chart"
@@ -12,105 +14,63 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Separator } from "@/components/ui/separator"
-import { IconBrandGithubFilled, IconChartAreaFilled, IconChevronDown, IconHourglassFilled } from "@tabler/icons-react"
+import {
+  IconBrandGithubFilled,
+  IconChartAreaFilled,
+  IconChevronDown,
+  IconHourglassFilled,
+} from "@tabler/icons-react"
 import Link from "@/components/navigation-link"
+import { createPageMetadata } from "@/lib/seo"
+import {
+  getAnalyticsWebsites,
+  getGoogleAnalyticsData,
+} from "@/lib/google-analytics"
+import {
+  getGithubActivity,
+  getGithubProfile,
+  getWakaTimeData,
+} from "@/lib/statistics"
 
-const GITHUB_USERNAME = "twizzcode"
-
-type Contribution = {
-  count: number
-  date: string
-  level: number
-}
-
-type GithubProfile = {
-  followers: number
-  following: number
-  public_repos: number
-}
+export const metadata: Metadata = createPageMetadata({
+  title: "Statistics",
+  description:
+    "Explore Muhammad Yafi' Taqiyuddin's coding activity, GitHub contributions, and development statistics.",
+  path: "/statistics",
+})
 
 const activityColors =
   "bg-muted ring-1 ring-foreground/5 data-[level='1']:bg-emerald-200 data-[level='2']:bg-emerald-400 data-[level='3']:bg-emerald-600 data-[level='4']:bg-emerald-800 dark:data-[level='1']:bg-emerald-900 dark:data-[level='2']:bg-emerald-700 dark:data-[level='3']:bg-emerald-500 dark:data-[level='4']:bg-emerald-300"
 
-function parseContributions(html: string) {
-  return Array.from(
-    html.matchAll(
-      /<td\b(?=[^>]*data-date="([^"]+)")(?=[^>]*data-level="([0-4])")[^>]*><\/td>\s*<tool-tip[^>]*>(?:No|([\d,]+)) contributions?/g
-    ),
-    ([, date, level, count]) => ({
-      count: Number(count?.replaceAll(",", "") ?? 0),
-      date,
-      level: Number(level),
-    })
-  ).sort((a, b) => a.date.localeCompare(b.date))
-}
-
-async function getGithubActivity(year: number) {
-  try {
-    const from = `${year}-01-01`
-    const to = `${year}-12-31`
-    const response = await fetch(
-      `https://github.com/users/${GITHUB_USERNAME}/contributions?from=${from}&to=${to}`,
-      { next: { revalidate: 3600 } }
-    )
-
-    if (!response.ok) throw new Error(`GitHub returned ${response.status}`)
-
-    const html = await response.text()
-    const contributions = parseContributions(html)
-    const total = Number(
-      html
-        .match(/<h2[^>]*>[\s\S]*?([\d,]+)\s+contributions/)?.[1]
-        .replaceAll(",", "") ?? 0
-    )
-
-    return { contributions, total }
-  } catch {
-    return { contributions: [] as Contribution[], total: 0 }
-  }
-}
-
-async function getGithubProfile(): Promise<GithubProfile> {
-  try {
-    const response = await fetch(
-      `https://github.com/${GITHUB_USERNAME}`,
-      { next: { revalidate: 3600 } }
-    )
-
-    if (!response.ok) throw new Error(`GitHub returned ${response.status}`)
-
-    const html = await response.text()
-
-    return {
-      followers: Number(
-        html.match(/<span class="text-bold color-fg-default">([\d,]+)<\/span>\s*followers/)?.[1].replaceAll(",", "") ?? 0
-      ),
-      following: Number(
-        html.match(/<span class="text-bold color-fg-default">([\d,]+)<\/span>\s*following/)?.[1].replaceAll(",", "") ?? 0
-      ),
-      public_repos: Number(
-        html.match(/has ([\d,]+) repositories available/i)?.[1].replaceAll(",", "") ?? 0
-      ),
-    }
-  } catch {
-    return { followers: 0, following: 0, public_repos: 0 }
-  }
-}
-
 export default async function StatisticsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ year?: string }>
+  searchParams: Promise<{ year?: string; website?: string }>
 }) {
   const currentYear = new Date().getFullYear()
-  const requestedYear = Number((await searchParams).year)
+  const params = await searchParams
+  const requestedYear = Number(params.year)
   const year = [currentYear, currentYear - 1].includes(requestedYear)
     ? requestedYear
     : currentYear
-  const [{ contributions, total }, profile] = await Promise.all([
+  const websites = await getAnalyticsWebsites()
+  const selectedWebsite = websites.find(
+    (website) => website.id === params.website
+  )
+  const connectedWebsites = websites.filter((website) => website.propertyId)
+  const analyticsWebsites = selectedWebsite
+    ? [selectedWebsite]
+    : connectedWebsites
+  const websiteValue = selectedWebsite?.id ?? "all"
+  const websiteLabel = selectedWebsite?.name ?? "All websites"
+  const [githubActivity, profile, analytics, wakaTime] = await Promise.all([
     getGithubActivity(year),
     getGithubProfile(),
+    getGoogleAnalyticsData(year, analyticsWebsites),
+    getWakaTimeData(),
   ])
+  const contributions = githubActivity?.contributions ?? []
+  const total = githubActivity?.total ?? 0
   const today = new Date().toISOString().slice(0, 10)
   const now = new Date()
   const weekStart = new Date(now)
@@ -123,9 +83,9 @@ export default async function StatisticsPage({
   const elapsedDays = contributions.filter((day) => day.date <= today).length
   const dailyAverage = elapsedDays ? Math.round(total / elapsedDays) : 0
   const primaryStats = [
-    { label: "Followers", value: profile.followers },
-    { label: "Following", value: profile.following },
-    { label: "Repositories", value: profile.public_repos },
+    { label: "Followers", value: profile?.followers },
+    { label: "Following", value: profile?.following },
+    { label: "Repositories", value: profile?.repositories },
   ]
   const activityStats = [
     { label: "Contributions", value: total },
@@ -134,17 +94,17 @@ export default async function StatisticsPage({
   ]
 
   const firstDate = contributions[0]?.date
-  const firstDay = firstDate
-    ? new Date(`${firstDate}T00:00:00`).getDay()
-    : 0
+  const firstDay = firstDate ? new Date(`${firstDate}T00:00:00`).getDay() : 0
   const monthLabels = contributions.flatMap((day, index) => {
     const date = new Date(`${day.date}T00:00:00`)
     if (date.getDate() > 7 || date.getDay() !== 0) return []
 
-    return [{
-      name: date.toLocaleDateString("en-US", { month: "short" }),
-      column: Math.floor((index + firstDay) / 7) + 1,
-    }]
+    return [
+      {
+        name: date.toLocaleDateString("en-US", { month: "short" }),
+        column: Math.floor((index + firstDay) / 7) + 1,
+      },
+    ]
   })
 
   return (
@@ -155,42 +115,86 @@ export default async function StatisticsPage({
       />
 
       <section>
-      <div className="flex flex-col gap-4">
-        <div>
-          <div className="gap-4 flex flex-col">
-            <h4 className="flex items-center gap-2 font-bold">
-              <IconChartAreaFilled className="size-5" />
-              Umami Analytics
-            </h4>
-            <p className="text-muted-foreground">
-              Traffic and engagement overview from Umami Analytics.
-            </p>
+        <div className="flex flex-col gap-4">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-col gap-4">
+              <h4 className="flex items-center gap-2 font-bold">
+                <IconChartAreaFilled className="size-5" />
+                Google Analytics
+              </h4>
+              <p className="text-muted-foreground">
+                Traffic and engagement across connected GA4 properties.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap justify-end gap-2">
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button variant="outline" className="max-w-44 shrink-0" />
+                  }
+                >
+                  <span className="truncate">{websiteLabel}</span>
+                  <IconChevronDown className="ml-auto" aria-hidden="true" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuRadioGroup value={websiteValue}>
+                    <DropdownMenuLabel>Website</DropdownMenuLabel>
+                    <DropdownMenuRadioItem
+                      value="all"
+                      closeOnClick
+                      render={<Link href={`/statistics?year=${year}`} />}
+                    >
+                      All websites
+                    </DropdownMenuRadioItem>
+                    {websites.map((website) => (
+                      <DropdownMenuRadioItem
+                        key={website.id}
+                        value={website.id}
+                        closeOnClick
+                        render={
+                          <Link
+                            href={`/statistics?year=${year}&website=${website.id}`}
+                          />
+                        }
+                      >
+                        {website.name}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button variant="outline" className="w-28 shrink-0" />
+                  }
+                >
+                  {year}
+                  <IconChevronDown className="ml-auto" aria-hidden="true" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuRadioGroup value={String(year)}>
+                    <DropdownMenuLabel>Year</DropdownMenuLabel>
+                    {[currentYear, currentYear - 1].map((option) => (
+                      <DropdownMenuRadioItem
+                        key={option}
+                        value={String(option)}
+                        closeOnClick
+                        render={
+                          <Link
+                            href={`/statistics?year=${option}${selectedWebsite ? `&website=${selectedWebsite.id}` : ""}`}
+                          />
+                        }
+                      >
+                        {option}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={<Button variant="outline" className="w-28 shrink-0" />}
-            >
-              {year}
-              <IconChevronDown className="ml-auto" aria-hidden="true" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuRadioGroup value={String(year)}>
-                <DropdownMenuLabel>Year</DropdownMenuLabel>
-                {[currentYear, currentYear - 1].map((option) => (
-                  <DropdownMenuRadioItem
-                    key={option}
-                    value={String(option)}
-                    closeOnClick
-                    render={<Link href={`/statistics?year=${option}`} />}
-                  >
-                    {option}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          </div>
-          <AnalyticsChart />
+          <AnalyticsChart data={analytics} />
         </div>
       </section>
 
@@ -198,14 +202,15 @@ export default async function StatisticsPage({
 
       <section>
         <div className="flex flex-col gap-4">
-          <div className="flex justify-between items-start">
-            <div className="gap-4 flex flex-col">
+          <div className="flex items-start justify-between">
+            <div className="flex flex-col gap-4">
               <h4 className="flex items-center gap-2 font-bold">
                 <IconBrandGithubFilled className="size-5" />
-                My Github Activity
+                My GitHub Activity
               </h4>
               <p className="text-muted-foreground">
-                Open source contributions, repositories, and coding activity over the past year.
+                Open source contributions, repositories, and coding activity
+                over the past year.
               </p>
             </div>
             <DropdownMenu>
@@ -238,38 +243,42 @@ export default async function StatisticsPage({
               {primaryStats.map((stat) => (
                 <Card
                   key={stat.label}
-                  className="items-center gap-1 p-4 text-center rounded-lg"
+                  className="items-center gap-1 rounded-lg p-4 text-center"
                 >
                   <p className="text-sm text-muted-foreground">{stat.label}</p>
                   <p className="text-2xl font-medium text-foreground">
-                    {stat.value.toLocaleString()}
+                    {stat.value?.toLocaleString() ?? "Unavailable"}
                   </p>
                 </Card>
               ))}
             </div>
 
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              {activityStats.map((stat) => (
-                <Card
-                  key={stat.label}
-                  className="items-center gap-1 p-4 text-center rounded"
-                >
-                  <p className="text-sm text-muted-foreground">{stat.label}</p>
+            {githubActivity && (
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                {activityStats.map((stat) => (
+                  <Card
+                    key={stat.label}
+                    className="items-center gap-1 rounded p-4 text-center"
+                  >
+                    <p className="text-sm text-muted-foreground">
+                      {stat.label}
+                    </p>
+                    <p className="text-2xl font-medium text-foreground">
+                      {stat.value.toLocaleString()}
+                    </p>
+                  </Card>
+                ))}
+                <Card className="items-center gap-1 p-4 text-center">
+                  <p className="text-sm text-muted-foreground">Daily Avg</p>
                   <p className="text-2xl font-medium text-foreground">
-                    {stat.value.toLocaleString()}
+                    {dailyAverage.toLocaleString()}
+                    <span className="ml-1 text-sm font-normal text-muted-foreground">
+                      / day
+                    </span>
                   </p>
                 </Card>
-              ))}
-              <Card className="items-center gap-1 p-4 text-center">
-                <p className="text-sm text-muted-foreground">Daily Avg</p>
-                <p className="text-2xl font-medium text-foreground">
-                  {dailyAverage.toLocaleString()}
-                  <span className="ml-1 text-sm font-normal text-muted-foreground">
-                    / day
-                  </span>
-                </p>
-              </Card>
-            </div>
+              </div>
+            )}
           </div>
 
           <div className="flex items-start gap-4">
@@ -288,12 +297,15 @@ export default async function StatisticsPage({
                     ))}
                   </div>
                   <div
-                    className="grid w-full grid-flow-col grid-rows-7 auto-cols-fr gap-1"
+                    className="grid w-full auto-cols-fr grid-flow-col grid-rows-7 gap-1"
                     role="img"
                     aria-label={`${total.toLocaleString()} GitHub contributions in ${year}`}
                   >
                     {Array.from({ length: firstDay }).map((_, index) => (
-                      <span key={`empty-${index}`} className="aspect-square w-full" />
+                      <span
+                        key={`empty-${index}`}
+                        className="aspect-square w-full"
+                      />
                     ))}
                     {contributions.map((day) => {
                       const future = day.date > today
@@ -342,22 +354,21 @@ export default async function StatisticsPage({
       <Separator className="my-8" />
 
       <section>
-      <div className="flex flex-col gap-4">
-        <div className="flex justify-between items-start">
-          <div className="gap-4 flex flex-col">
-            <h4 className="flex items-center gap-2 font-bold">
-              <IconHourglassFilled className="size-5" />
-              WakaTime Stats
-            </h4>
-            <p className="text-muted-foreground">
-              Coding activity over the past 7 days.
-            </p>
+        <div className="flex flex-col gap-4">
+          <div className="flex items-start justify-between">
+            <div className="flex flex-col gap-4">
+              <h4 className="flex items-center gap-2 font-bold">
+                <IconHourglassFilled className="size-5" />
+                WakaTime Stats
+              </h4>
+              <p className="text-muted-foreground">
+                Coding activity over the past 7 days.
+              </p>
+            </div>
           </div>
-        </div>
-        <WakaTimeChart />
+          <WakaTimeChart data={wakaTime} />
         </div>
       </section>
-
     </div>
   )
 }

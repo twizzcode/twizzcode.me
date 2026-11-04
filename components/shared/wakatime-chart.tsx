@@ -7,24 +7,8 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart"
 import { Card } from "@/components/ui/card"
+import type { WakaTimeData } from "@/lib/statistics"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
-
-// ponytail: Replace static values with WakaTime API data when credentials exist.
-const codingData = [
-  { day: "Fri", hours: 0.8 },
-  { day: "Sat", hours: 0.4 },
-  { day: "Sun", hours: 0.6 },
-  { day: "Mon", hours: 1.2 },
-  { day: "Tue", hours: 4.6 },
-  { day: "Wed", hours: 2.1 },
-  { day: "Thu", hours: 1.2 },
-]
-
-const metrics = [
-  { label: "Average Daily Coding Time", value: "1 hr 43 mins" },
-  { label: "Total This Week", value: "6 hrs 54 mins" },
-  { label: "All-Time Coding Since Joined", value: "408 hrs 44 mins" },
-]
 
 const chartConfig = {
   hours: {
@@ -33,7 +17,21 @@ const chartConfig = {
   },
 } satisfies ChartConfig
 
-export function WakaTimeChart() {
+export function WakaTimeChart({ data }: { data: WakaTimeData | null }) {
+  if (!data) {
+    return (
+      <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+        WakaTime is not configured or temporarily unavailable.
+      </div>
+    )
+  }
+
+  const metrics = [
+    { label: "Average Daily Coding Time", value: data.average },
+    { label: "Total Last 7 Days", value: data.total },
+    { label: "All-Time Coding Since Joined", value: data.allTime },
+  ]
+
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
@@ -48,19 +46,19 @@ export function WakaTimeChart() {
       </div>
 
       <p className="text-center text-sm text-muted-foreground">
-        October 16, 2026 – October 22, 2026
+        {data.range}
         <span className="mx-2 text-border">•</span>
-        Last updated October 22, 2026
+        Last updated {data.updatedAt}
       </p>
 
       <ChartContainer
         config={chartConfig}
-        className="h-72 w-full aspect-auto"
+        className="aspect-auto h-72 w-full"
         initialDimension={{ width: 720, height: 288 }}
       >
         <BarChart
           accessibilityLayer
-          data={codingData}
+          data={data.chart}
           margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
         >
           <CartesianGrid vertical={false} strokeDasharray="3 3" />
