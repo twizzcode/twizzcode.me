@@ -4,7 +4,14 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { db } from "@/lib/db"
 import * as schema from "@/lib/db/schema"
 
+const productionUrl = process.env.SITE_URL?.trim()
+
 export const auth = betterAuth({
+  baseURL:
+    process.env.NODE_ENV === "production"
+      ? productionUrl
+      : process.env.BETTER_AUTH_URL?.trim(),
+  trustedOrigins: productionUrl ? [productionUrl] : [],
   database: drizzleAdapter(db, {
     provider: "pg",
     schema,
