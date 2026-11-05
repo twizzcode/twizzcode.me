@@ -3,6 +3,7 @@ import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { AdminSidebar } from "@/components/admin-sidebar"
+import { PageMotion } from "@/components/page-motion"
 import { ThemeToggle } from "@/components/theme-provider"
 import {
   SidebarInset,
@@ -30,16 +31,18 @@ export default async function AdminLayout({
 
   return (
     <SidebarProvider className="mx-auto max-w-5xl">
-      <AdminSidebar className="z-20 data-[side=left]:left-[max(0px,calc((100vw-64rem)/2))]" />
+      <AdminSidebar className="app-enter-sidebar z-20 data-[side=left]:left-[max(0px,calc((100vw-64rem)/2))]" />
       <SidebarInset>
-        <header className="sticky top-4 z-20 mx-4 flex h-14 items-center justify-between rounded-xl border bg-sidebar px-4 md:ml-0">
+        <header className="app-enter-header sticky top-4 z-20 mx-4 flex h-14 items-center justify-between rounded-xl border bg-sidebar px-4 md:ml-0">
           <span className="text-sm font-semibold">Admin</span>
           <div className="flex items-center gap-1">
             <ThemeToggle />
             <SidebarTrigger />
           </div>
         </header>
-        <main className="mx-4 md:ml-0">{children}</main>
+        <main className="mx-4 md:ml-0">
+          <PageMotion>{children}</PageMotion>
+        </main>
       </SidebarInset>
     </SidebarProvider>
   )

@@ -4,6 +4,7 @@ import { IconHome } from "@tabler/icons-react"
 import { AppSidebar } from "@/components/app-sidebar"
 import { GoogleAnalyticsTracker } from "@/components/google-analytics-tracker"
 import Link from "@/components/navigation-link"
+import { PageMotion } from "@/components/page-motion"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeaderContent } from "@/components/site-header-content"
 import { ThemeToggle } from "@/components/theme-provider"
@@ -64,9 +65,9 @@ export default async function SiteLayout({
   return (
     <>
       <SidebarProvider className="mx-auto max-w-5xl">
-        <AppSidebar className="z-20 data-[side=left]:left-[max(0px,calc((100vw-64rem)/2))]" />
+        <AppSidebar className="app-enter-sidebar z-20 data-[side=left]:left-[max(0px,calc((100vw-64rem)/2))]" />
         <SidebarInset>
-          <header className="sticky top-4 z-20 mx-4 flex h-14 items-center justify-between rounded-xl border bg-sidebar px-4 md:ml-0">
+          <header className="app-enter-header sticky top-4 z-20 mx-4 flex h-14 items-center justify-between rounded-xl border bg-sidebar px-4 md:ml-0">
             <div className="flex min-w-0 items-center gap-2">
               <Link
                 href="/"
@@ -89,7 +90,9 @@ export default async function SiteLayout({
               <SidebarTrigger />
             </div>
           </header>
-          <main className="mx-4 md:ml-0">{children}</main>
+          <main className="mx-4 md:ml-0">
+            <PageMotion>{children}</PageMotion>
+          </main>
           <SiteFooter />
         </SidebarInset>
       </SidebarProvider>
