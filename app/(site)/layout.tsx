@@ -67,6 +67,10 @@ export default async function SiteLayout({
       <SidebarProvider className="mx-auto max-w-5xl">
         <AppSidebar className="app-enter-sidebar z-20 data-[side=left]:left-[max(0px,calc((100vw-64rem)/2))]" />
         <SidebarInset>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none sticky top-0 z-10 -mb-20 h-20 bg-linear-to-b from-background/70 via-background/45 to-transparent"
+          />
           <header className="app-enter-header sticky top-4 z-20 mx-4 flex h-14 items-center justify-between rounded-xl border bg-sidebar px-4 md:ml-0">
             <div className="flex min-w-0 items-center gap-2">
               <Link
@@ -94,6 +98,10 @@ export default async function SiteLayout({
             <PageMotion>{children}</PageMotion>
           </main>
           <SiteFooter />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-x-0 bottom-0 z-10 h-20 bg-linear-to-t from-background/70 via-background/45 to-transparent md:right-[max(1rem,calc((100vw-64rem)/2))] md:left-[max(0px,calc((100vw-64rem)/2+var(--sidebar-width)))] group-has-data-[collapsible=icon]/sidebar-wrapper:md:left-[max(0px,calc((100vw-64rem)/2+var(--sidebar-width-icon)+1rem))]"
+          />
         </SidebarInset>
       </SidebarProvider>
       {trackedWebsite && (
