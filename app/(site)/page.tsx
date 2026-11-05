@@ -111,7 +111,7 @@ export default async function Page() {
             products: structured, relevant, and grounded in practical impact.
           </p>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <CardProject
               title="Twizzcode"
               description="A personal website and blog built with Next.js, TypeScript, Tailwind CSS, and Vercel."
