@@ -1,10 +1,15 @@
 import type { Metadata } from "next"
+import { asc, eq } from "drizzle-orm"
 
+import { AboutExperienceCard } from "@/components/about-experience-card"
 import PageSpotlight from "@/components/page-spotlight"
 import { Card } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { IconSchoolFilled, IconSitemapFilled } from "@tabler/icons-react"
 import Image from "next/image"
+import { aboutIntro, aboutParagraphs } from "@/lib/about"
+import { db } from "@/lib/db"
+import { educations, experiences } from "@/lib/db/site-schema"
 import { createPageMetadata } from "@/lib/seo"
 
 export const metadata: Metadata = createPageMetadata({
@@ -14,7 +19,20 @@ export const metadata: Metadata = createPageMetadata({
   path: "/about",
 })
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [education, experience] = await Promise.all([
+    db
+      .select()
+      .from(educations)
+      .where(eq(educations.published, true))
+      .orderBy(asc(educations.sortOrder), asc(educations.createdAt)),
+    db
+      .select()
+      .from(experiences)
+      .where(eq(experiences.published, true))
+      .orderBy(asc(experiences.sortOrder), asc(experiences.createdAt)),
+  ])
+
   return (
     <div className="relative mx-auto -mt-12 flex w-full flex-col gap-4 pb-4">
       <PageSpotlight
@@ -23,26 +41,11 @@ export default function AboutPage() {
       />
 
       <section className="flex flex-col gap-4">
-        <p className="text-muted-foreground">
-          Hello, I&apos;m Muhammad Yafi&apos; Taqiyuddin. I&apos;m a Software
-          Engineer and UI/UX Designer, as well as an Informatics Engineering
-          student at Universitas Negeri Semarang who enjoys building digital
-          products that feel polished, useful, and worth coming back to.
-        </p>
-
-        <p className="text-muted-foreground">
-          My main focus is creating web platforms and mobile apps that are
-          functional, efficient, and comfortable to use. I enjoy blending design
-          thinking with programming logic using modern tools such as Next.js,
-          TypeScript, Tailwind CSS, and React Native.
-        </p>
-
-        <p className="text-muted-foreground">
-          I believe meaningful work often starts with curiosity, thoughtful
-          conversations, and a shared willingness to grow. Because of that, I am
-          always open to exchanging ideas, collaborating on projects, or simply
-          talking about technology, design, and digital products.
-        </p>
+        {aboutParagraphs(aboutIntro).map((paragraph) => (
+          <p key={paragraph} className="text-muted-foreground">
+            {paragraph}
+          </p>
+        ))}
       </section>
 
       <Separator className="my-8" />
@@ -57,35 +60,39 @@ export default function AboutPage() {
             <p className="text-muted-foreground">My educational journey.</p>
           </div>
 
-          <div>
-            <Card className="w-full flex-row items-start gap-4 p-4 sm:gap-5 sm:p-5">
-              <div className="relative w-20 shrink-0 self-stretch sm:w-24">
-                <Image
-                  src="/unnes.webp"
-                  fill
-                  sizes="(min-width: 640px) 96px, 80px"
-                  alt="Universitas Negeri Semarang"
-                  className="object-contain"
-                />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div>
+          <div className="space-y-4">
+            {education.map((entry) => (
+              <Card
+                key={entry.id}
+                className="w-full flex-row items-center gap-4 p-4 sm:gap-5 sm:p-5"
+              >
+                <div className="relative flex size-16 shrink-0 items-center justify-center sm:size-18">
+                  {entry.image && (
+                    <Image
+                      src={entry.image}
+                      fill
+                      sizes="72px"
+                      alt={`${entry.institution} logo`}
+                      className="object-contain"
+                      unoptimized
+                    />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1 space-y-1">
                   <h5 className="text-base font-semibold sm:text-lg">
-                    Universitas Negeri Semarang
+                    {entry.institution}
                   </h5>
-                </div>
-                <div className="space-y-1 text-xs text-muted-foreground sm:text-sm">
-                  <p className="text-sm text-muted-foreground">
-                    Bachelor&apos;s Degree in Informatics Engineering (S.Kom)
-                  </p>
-                  <p>GPA: 3.95/4.00</p>
+                  <p className="text-muted-foreground">{entry.role}</p>
+                  {entry.extra && (
+                    <p className="text-muted-foreground">{entry.extra}</p>
+                  )}
                   <p>
-                    2024 – Present <span className="text-border">•</span>{" "}
-                    Semarang, Central Java, Indonesia 🇮🇩
+                    {entry.period} <span className="text-border">•</span>{" "}
+                    {entry.location}
                   </p>
                 </div>
-              </div>
-            </Card>
+              </Card>
+            ))}
           </div>
         </div>
       </section>
@@ -105,35 +112,10 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div>
-            <Card className="w-full flex-row items-start gap-4 p-4 sm:gap-5 sm:p-5">
-              <div className="relative w-20 shrink-0 self-stretch sm:w-24">
-                <Image
-                  src="/unnes.webp"
-                  fill
-                  sizes="(min-width: 640px) 96px, 80px"
-                  alt="Universitas Negeri Semarang"
-                  className="object-contain"
-                />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div>
-                  <h5 className="text-base font-semibold sm:text-lg">
-                    Universitas Negeri Semarang
-                  </h5>
-                </div>
-                <div className="space-y-1 text-xs text-muted-foreground sm:text-sm">
-                  <p className="text-sm text-muted-foreground">
-                    Bachelor&apos;s Degree in Informatics Engineering (S.Kom)
-                  </p>
-                  <p>GPA: 3.95/4.00</p>
-                  <p>
-                    2024 – Present <span className="text-border">•</span>{" "}
-                    Semarang, Central Java, Indonesia 🇮🇩
-                  </p>
-                </div>
-              </div>
-            </Card>
+          <div className="space-y-4">
+            {experience.map((entry) => (
+              <AboutExperienceCard key={entry.id} entry={entry} />
+            ))}
           </div>
         </div>
       </section>

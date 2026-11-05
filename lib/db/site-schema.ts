@@ -1,5 +1,6 @@
 import {
   boolean,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -69,6 +70,34 @@ export const achievements = pgTable("achievement", {
   image: text("image"),
   tags: jsonb("tags").$type<string[]>().notNull(),
   description: text("description").notNull(),
+  published: boolean("published").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+})
+
+export const educations = pgTable("education", {
+  id: text("id").primaryKey(),
+  institution: text("institution").notNull(),
+  role: text("role").notNull(),
+  period: text("period").notNull(),
+  location: text("location").notNull(),
+  extra: text("extra"),
+  image: text("image"),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  published: boolean("published").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+})
+
+export const experiences = pgTable("experience", {
+  id: text("id").primaryKey(),
+  institution: text("institution").notNull(),
+  role: text("role").notNull(),
+  period: text("period").notNull(),
+  location: text("location").notNull(),
+  image: text("image"),
+  details: text("details").notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
   published: boolean("published").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),

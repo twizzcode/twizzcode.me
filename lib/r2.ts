@@ -17,7 +17,7 @@ export function isWebp(bytes: Uint8Array) {
 }
 
 export async function uploadWebp(
-  folder: "posts" | "projects" | "achievements",
+  folder: "posts" | "projects" | "achievements" | "about",
   file: File
 ) {
   if (

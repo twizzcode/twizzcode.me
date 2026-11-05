@@ -10,6 +10,8 @@ import { db } from "@/lib/db"
 import {
   achievements,
   analyticsWebsites,
+  educations,
+  experiences,
   posts,
   projects,
   siteSettings,
@@ -379,6 +381,167 @@ export async function deleteAchievement(id: string) {
   await db.delete(achievements).where(eq(achievements.id, id))
   revalidatePath("/achievements")
   revalidatePath("/admin/achievements")
+}
+
+function aboutInput(formData: FormData) {
+  const sortOrder = Number(field(formData, "sortOrder"))
+  return {
+    institution: field(formData, "institution"),
+    role: field(formData, "role"),
+    period: field(formData, "period"),
+    location: field(formData, "location"),
+    image: field(formData, "image") || null,
+    sortOrder,
+    published: formData.get("published") === "on",
+  }
+}
+
+function validateAboutInput(entry: ReturnType<typeof aboutInput>) {
+  if (!entry.institution || !entry.role || !entry.period || !entry.location) {
+    return "Complete all required fields."
+  }
+  if (
+    entry.institution.length > 200 ||
+    entry.role.length > 300 ||
+    entry.period.length > 100 ||
+    entry.location.length > 200
+  ) {
+    return "About entry information is too long."
+  }
+  if (
+    !Number.isSafeInteger(entry.sortOrder) ||
+    Math.abs(entry.sortOrder) > 10_000
+  ) {
+    return "Sort order must be an integer between -10,000 and 10,000."
+  }
+  if (entry.image) {
+    const localWebp = /^\/[^?#]+\.webp(?:[?#].*)?$/i.test(entry.image)
+    if (!localWebp && !validWebUrl(entry.image)) return "Upload a valid logo."
+  }
+}
+
+export async function saveEducation(formData: FormData) {
+  await requireAdmin()
+  const id = field(formData, "id")
+  const entry = {
+    ...aboutInput(formData),
+    extra: field(formData, "extra") || null,
+  }
+  const error =
+    validateAboutInput(entry) ||
+    ((entry.extra?.length ?? 0) > 200
+      ? "Education information is too long."
+      : undefined)
+  if (error) {
+    redirect(
+      `/admin/about/education/${id || "new"}?error=${encodeURIComponent(error)}`
+    )
+  }
+
+  if (id) {
+    const [current] = await db
+      .select({ id: educations.id })
+      .from(educations)
+      .where(eq(educations.id, id))
+      .limit(1)
+    if (!current) redirect("/admin/about?error=Education%20not%20found.")
+    await db
+      .update(educations)
+      .set({ ...entry, updatedAt: new Date() })
+      .where(eq(educations.id, id))
+  } else {
+    await db.insert(educations).values({ id: crypto.randomUUID(), ...entry })
+  }
+
+  revalidatePath("/about")
+  revalidatePath("/admin/about")
+  redirect("/admin/about")
+}
+
+export async function toggleEducation(id: string) {
+  await requireAdmin()
+  const [entry] = await db
+    .select({ published: educations.published })
+    .from(educations)
+    .where(eq(educations.id, id))
+    .limit(1)
+  if (!entry) return
+  await db
+    .update(educations)
+    .set({ published: !entry.published, updatedAt: new Date() })
+    .where(eq(educations.id, id))
+  revalidatePath("/about")
+  revalidatePath("/admin/about")
+}
+
+export async function deleteEducation(id: string) {
+  await requireAdmin()
+  await db.delete(educations).where(eq(educations.id, id))
+  revalidatePath("/about")
+  revalidatePath("/admin/about")
+}
+
+export async function saveExperience(formData: FormData) {
+  await requireAdmin()
+  const id = field(formData, "id")
+  const entry = {
+    ...aboutInput(formData),
+    details: field(formData, "details"),
+  }
+  const error =
+    validateAboutInput(entry) ||
+    (!entry.details
+      ? "Add experience details."
+      : entry.details.length > 3_000
+        ? "Experience details are too long."
+        : undefined)
+  if (error) {
+    redirect(
+      `/admin/about/experience/${id || "new"}?error=${encodeURIComponent(error)}`
+    )
+  }
+
+  if (id) {
+    const [current] = await db
+      .select({ id: experiences.id })
+      .from(experiences)
+      .where(eq(experiences.id, id))
+      .limit(1)
+    if (!current) redirect("/admin/about?error=Experience%20not%20found.")
+    await db
+      .update(experiences)
+      .set({ ...entry, updatedAt: new Date() })
+      .where(eq(experiences.id, id))
+  } else {
+    await db.insert(experiences).values({ id: crypto.randomUUID(), ...entry })
+  }
+
+  revalidatePath("/about")
+  revalidatePath("/admin/about")
+  redirect("/admin/about")
+}
+
+export async function toggleExperience(id: string) {
+  await requireAdmin()
+  const [entry] = await db
+    .select({ published: experiences.published })
+    .from(experiences)
+    .where(eq(experiences.id, id))
+    .limit(1)
+  if (!entry) return
+  await db
+    .update(experiences)
+    .set({ published: !entry.published, updatedAt: new Date() })
+    .where(eq(experiences.id, id))
+  revalidatePath("/about")
+  revalidatePath("/admin/about")
+}
+
+export async function deleteExperience(id: string) {
+  await requireAdmin()
+  await db.delete(experiences).where(eq(experiences.id, id))
+  revalidatePath("/about")
+  revalidatePath("/admin/about")
 }
 
 export async function savePost(formData: FormData) {

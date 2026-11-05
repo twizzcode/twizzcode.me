@@ -3,7 +3,7 @@ import { uploadWebp } from "@/lib/r2"
 
 export const runtime = "nodejs"
 
-const folders = new Set(["posts", "projects", "achievements"])
+const folders = new Set(["posts", "projects", "achievements", "about"])
 
 function sameOrigin(request: Request) {
   const origin = request.headers.get("origin")
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
 
   try {
     const url = await uploadWebp(
-      folder as "posts" | "projects" | "achievements",
+      folder as "posts" | "projects" | "achievements" | "about",
       file
     )
     return Response.json({ url })

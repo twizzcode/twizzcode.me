@@ -67,7 +67,7 @@ export function CoverUpload({
   onConvertingChange: (converting: boolean) => void
   required?: boolean
   contain?: boolean
-  folder: "posts" | "projects" | "achievements"
+  folder: "posts" | "projects" | "achievements" | "about"
 }) {
   const [error, setError] = useState("")
   const [converting, setConverting] = useState(false)
