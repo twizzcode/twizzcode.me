@@ -38,16 +38,10 @@ const adminNavigation = [
     exact: true,
   },
   {
-    title: "Posts",
-    url: "/admin/posts",
-    icon: <IconArticle />,
-    activeIcon: <IconArticleFilled />,
-  },
-  {
-    title: "Projects",
-    url: "/admin/projects",
-    icon: <IconFolderOpen />,
-    activeIcon: <IconFolderOpenFilled />,
+    title: "About",
+    url: "/admin/about",
+    icon: <IconUser />,
+    activeIcon: <IconUserFilled />,
   },
   {
     title: "Achievements",
@@ -56,16 +50,22 @@ const adminNavigation = [
     activeIcon: <IconAwardFilled />,
   },
   {
-    title: "About",
-    url: "/admin/about",
-    icon: <IconUser />,
-    activeIcon: <IconUserFilled />,
-  },
-  {
     title: "Analytics",
     url: "/admin/analytics",
     icon: <IconChartBar />,
     activeIcon: <IconChartAreaFilled />,
+  },
+  {
+    title: "Projects",
+    url: "/admin/projects",
+    icon: <IconFolderOpen />,
+    activeIcon: <IconFolderOpenFilled />,
+  },
+  {
+    title: "Posts",
+    url: "/admin/posts",
+    icon: <IconArticle />,
+    activeIcon: <IconArticleFilled />,
   },
   {
     title: "Contact",

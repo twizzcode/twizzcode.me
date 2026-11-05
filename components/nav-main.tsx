@@ -5,6 +5,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import Link from "@/components/navigation-link"
 import { usePathname } from "next/navigation"
@@ -21,6 +22,7 @@ export function NavMain({
   }[]
 }) {
   const pathname = usePathname()
+  const { isMobile, setOpenMobile } = useSidebar()
 
   return (
     <SidebarGroup>
@@ -36,7 +38,14 @@ export function NavMain({
               <SidebarMenuButton
                 isActive={isActive}
                 tooltip={item.title}
-                render={<Link href={item.url} />}
+                render={
+                  <Link
+                    href={item.url}
+                    onClick={() => {
+                      if (isMobile) setOpenMobile(false)
+                    }}
+                  />
+                }
               >
                 {isActive ? item.activeIcon : item.icon}
                 <span>{item.title}</span>
