@@ -19,12 +19,17 @@ export default function PageSpotlight({
   const resolvedDescription = description ?? "description"
 
   return (
-    <div>
+    <div className="relative isolate">
       {showSpotlight && (
-        <Spotlight
-          className="top-32 left-0 z-1 text-zinc-500 md:-top-8 md:left-40 dark:text-white"
-          fill="currentColor"
-        />
+        <div
+          className="pointer-events-none absolute inset-x-0 -top-16 bottom-0 z-0 overflow-hidden"
+          aria-hidden="true"
+        >
+          <Spotlight
+            className="-top-10 left-0 text-zinc-500 md:left-32 dark:text-white"
+            fill="currentColor"
+          />
+        </div>
       )}
       <div className="relative z-10 mx-auto flex h-full w-full max-w-5xl items-center justify-center px-6 pb-8 sm:px-8 sm:pb-8 md:pt-30">
         <div className="max-w-xl space-y-4 text-center sm:space-y-5">
