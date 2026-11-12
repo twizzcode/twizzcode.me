@@ -17,7 +17,7 @@ export default async function AnalyticsAdminPage() {
     <div className="relative mx-auto -mt-12 flex w-full flex-col gap-4 pb-4">
       <PageSpotlight
         title="Analytics"
-        description="Manage GA4 websites and the tracker used by this portfolio."
+        description="Manage GA4 properties for portfolio tracking and reports."
         showSpotlight={false}
       />
       <Card>
@@ -33,11 +33,10 @@ export default async function AnalyticsAdminPage() {
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>Connected websites</CardTitle>
+          <CardTitle>Google Analytics properties</CardTitle>
           <CardDescription>
-            Only select the tag belonging to this portfolio as its tracker. Tags
-            for other websites stay available for reports without being loaded
-            here.
+            One property tracks visits to this portfolio. Other properties
+            remain available for viewing reports only.
           </CardDescription>
         </CardHeader>
         <CardContent className="px-0">

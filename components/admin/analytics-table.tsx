@@ -33,7 +33,7 @@ export function AnalyticsTable({ websites }: { websites: Website[] }) {
               GA4 connection
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Tracker
+              Usage
             </th>
             <th scope="col" className="px-4 py-3 text-right font-medium">
               Actions
@@ -61,7 +61,7 @@ export function AnalyticsTable({ websites }: { websites: Website[] }) {
               </td>
               <td className="px-4 py-3">
                 <Badge variant={website.tracked ? "default" : "outline"}>
-                  {website.tracked ? "Active" : "Inactive"}
+                  {website.tracked ? "Tracking this portfolio" : "Reports only"}
                 </Badge>
               </td>
               <td className="px-4 py-3">
@@ -77,7 +77,7 @@ export function AnalyticsTable({ websites }: { websites: Website[] }) {
                       }
                     >
                       <IconCheck />
-                      Track this portfolio
+                      Use for portfolio tracking
                     </Button>
                   )}
                   <Button
