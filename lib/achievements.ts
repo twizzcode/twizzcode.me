@@ -1,5 +1,6 @@
 export const achievementTypes = [
   "Competition",
+  "Award",
   "Certification",
   "Organization",
   "Event",
