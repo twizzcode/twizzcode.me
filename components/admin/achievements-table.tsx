@@ -14,7 +14,7 @@ import {
 import { deleteAchievement, toggleAchievement } from "@/app/admin/actions"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
-import type { AchievementType } from "@/lib/achievements"
+import { formatAchievementDate, type AchievementType } from "@/lib/achievements"
 import { cn } from "@/lib/utils"
 
 type Achievement = {
@@ -83,7 +83,8 @@ export function AchievementsTable({
                       {achievement.title}
                     </p>
                     <p className="mt-1 line-clamp-1 max-w-md text-xs text-muted-foreground">
-                      {achievement.issuer} · {achievement.date}
+                      {achievement.issuer} ·{" "}
+                      {formatAchievementDate(achievement.date)}
                     </p>
                   </div>
                 </div>

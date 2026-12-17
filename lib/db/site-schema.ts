@@ -1,5 +1,6 @@
 import {
   boolean,
+  date,
   integer,
   jsonb,
   pgTable,
@@ -65,7 +66,7 @@ export const achievements = pgTable("achievement", {
   title: text("title").notNull(),
   type: text("type").$type<AchievementType>().notNull(),
   issuer: text("issuer").notNull(),
-  date: text("date").notNull(),
+  date: date("date", { mode: "string" }).notNull(),
   reference: text("reference"),
   image: text("image"),
   tags: jsonb("tags").$type<string[]>().notNull(),

@@ -160,8 +160,8 @@ export function AchievementForm({ achievement, error }: AchievementFormProps) {
                   name="date"
                   value={date}
                   onChange={(event) => setDate(event.target.value)}
-                  maxLength={100}
-                  placeholder="25 May 2025"
+                  type="date"
+                  max="9999-12-31"
                   required
                 />
               </Field>

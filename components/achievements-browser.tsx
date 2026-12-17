@@ -37,7 +37,11 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group"
 import { Separator } from "@/components/ui/separator"
-import { achievementTypes, type AchievementType } from "@/lib/achievements"
+import {
+  achievementTypes,
+  formatAchievementDate,
+  type AchievementType,
+} from "@/lib/achievements"
 
 type Achievement = {
   id: string
@@ -104,7 +108,7 @@ function AchievementCard({
         <div className="absolute inset-0 z-10 bg-black/25" />
         <AchievementImage achievement={achievement} />
       </div>
-      <CardHeader>
+      <CardHeader className="min-w-0">
         <Badge variant="secondary" className="absolute top-4 right-4 z-30">
           {achievement.type}
         </Badge>
@@ -120,8 +124,10 @@ function AchievementCard({
           {achievement.issuer}
         </CardDescription>
       </CardHeader>
-      <CardFooter className="relative z-30 shrink-0 justify-end text-xs text-muted-foreground">
-        {achievement.date}
+      <CardFooter className="relative z-30 mt-auto shrink-0 justify-end text-xs text-muted-foreground">
+        <time dateTime={achievement.date} className="truncate">
+          {formatAchievementDate(achievement.date)}
+        </time>
       </CardFooter>
     </Card>
   )
@@ -225,14 +231,14 @@ export function AchievementsBrowser({
           if (items.length === 0) return null
 
           return (
-            <section key={achievementType} className="space-y-4">
+            <section key={achievementType} className="flex flex-col gap-4">
               <div className="flex items-center gap-3">
                 <h2 className="text-xl font-semibold tracking-tight">
                   {achievementType}
                 </h2>
                 <Badge variant="secondary">{items.length}</Badge>
               </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {items.map((achievement) => (
                   <AchievementCard
                     key={achievement.id}
@@ -292,7 +298,12 @@ export function AchievementsBrowser({
                 <p className="leading-7 text-muted-foreground">
                   {selected.description}
                 </p>
-                <p className="text-xs text-muted-foreground">{selected.date}</p>
+                <time
+                  dateTime={selected.date}
+                  className="text-xs text-muted-foreground"
+                >
+                  {formatAchievementDate(selected.date)}
+                </time>
               </div>
             </div>
           </DialogContent>

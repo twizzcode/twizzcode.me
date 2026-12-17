@@ -17,7 +17,11 @@ import {
   siteSettings,
   type ProjectStack,
 } from "@/lib/db/site-schema"
-import { achievementTypes, parseAchievementTags } from "@/lib/achievements"
+import {
+  achievementTypes,
+  isAchievementDate,
+  parseAchievementTags,
+} from "@/lib/achievements"
 import { defaultSiteSettings } from "@/lib/site-settings"
 import { skills } from "@/lib/skills"
 import { slugifyPostTitle } from "@/lib/posts"
@@ -288,10 +292,12 @@ function validateAchievement(achievement: ReturnType<typeof achievementInput>) {
   ) {
     return "Complete all required fields."
   }
+  if (!isAchievementDate(achievement.date)) {
+    return "Select a valid date."
+  }
   if (
     achievement.title.length > 200 ||
     achievement.issuer.length > 200 ||
-    achievement.date.length > 100 ||
     (achievement.reference?.length ?? 0) > 200 ||
     achievement.description.length > 2_000
   ) {

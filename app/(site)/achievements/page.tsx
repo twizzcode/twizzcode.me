@@ -29,7 +29,7 @@ export default async function AchievementsPage() {
     })
     .from(achievements)
     .where(eq(achievements.published, true))
-    .orderBy(desc(achievements.createdAt))
+    .orderBy(desc(achievements.date), desc(achievements.createdAt))
 
   return (
     <div className="relative mx-auto -mt-12 flex w-full flex-col gap-4 pb-4">
