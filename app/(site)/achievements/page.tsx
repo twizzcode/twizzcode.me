@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { connection } from "next/server"
 import { desc, eq } from "drizzle-orm"
 
 import { AchievementsBrowser } from "@/components/achievements-browser"
@@ -15,6 +16,7 @@ export const metadata: Metadata = createPageMetadata({
 })
 
 export default async function AchievementsPage() {
+  await connection()
   const publishedAchievements = await db
     .select({
       id: achievements.id,
