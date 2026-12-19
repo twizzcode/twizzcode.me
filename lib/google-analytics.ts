@@ -92,6 +92,7 @@ async function getGoogleAccessToken() {
       assertion,
     }),
     cache: "no-store",
+    signal: AbortSignal.timeout(8_000),
   })
   if (!response.ok) return null
 
@@ -115,6 +116,7 @@ async function googleFetch<T>(
     const token = await getGoogleAccessToken()
     if (!token) return null
     const response = await fetch(url, {
+      signal: AbortSignal.timeout(8_000),
       ...init,
       headers: {
         Authorization: `Bearer ${token}`,

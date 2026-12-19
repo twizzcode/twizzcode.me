@@ -39,6 +39,7 @@ export async function getGithubProfile(): Promise<GithubProfile | null> {
     if (token) {
       const authenticatedResponse = await fetch("https://api.github.com/user", {
         headers: githubHeaders(token),
+        signal: AbortSignal.timeout(8_000),
         next: { revalidate: CACHE_SECONDS },
       })
       if (authenticatedResponse.ok) {
@@ -65,6 +66,7 @@ export async function getGithubProfile(): Promise<GithubProfile | null> {
       `https://api.github.com/users/${encodeURIComponent(username)}`,
       {
         headers: githubHeaders(token),
+        signal: AbortSignal.timeout(8_000),
         next: { revalidate: CACHE_SECONDS },
       }
     )
@@ -120,6 +122,7 @@ export async function getGithubActivity(
           to: `${year}-12-31T23:59:59Z`,
         },
       }),
+      signal: AbortSignal.timeout(8_000),
       next: { revalidate: CACHE_SECONDS },
     })
     if (!response.ok) return null
@@ -205,10 +208,12 @@ export async function getWakaTimeData(): Promise<WakaTimeData | null> {
     const [summariesResponse, allTimeResponse] = await Promise.all([
       fetch(`https://wakatime.com/api/v1/users/current/summaries?${params}`, {
         headers,
+        signal: AbortSignal.timeout(8_000),
         next: { revalidate: CACHE_SECONDS },
       }),
       fetch("https://wakatime.com/api/v1/users/current/all_time_since_today", {
         headers,
+        signal: AbortSignal.timeout(8_000),
         next: { revalidate: CACHE_SECONDS },
       }),
     ])

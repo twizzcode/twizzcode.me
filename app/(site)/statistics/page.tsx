@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 
 import PageSpotlight from "@/components/page-spotlight"
 import { AnalyticsChart } from "@/components/shared/analytics-chart"
@@ -63,49 +64,9 @@ export default async function StatisticsPage({
     : connectedWebsites
   const websiteValue = selectedWebsite?.id ?? "all"
   const websiteLabel = selectedWebsite?.name ?? "All websites"
-  const [githubActivity, profile, analytics, wakaTime] = await Promise.all([
-    getGithubActivity(year),
-    getGithubProfile(),
-    getGoogleAnalyticsData(year, analyticsWebsites),
-    getWakaTimeData(),
-  ])
-  const contributions = githubActivity?.contributions ?? []
-  const total = githubActivity?.total ?? 0
-  const today = new Date().toISOString().slice(0, 10)
-  const now = new Date()
-  const weekStart = new Date(now)
-  weekStart.setUTCDate(now.getUTCDate() - now.getUTCDay())
-  const weekStartDate = weekStart.toISOString().slice(0, 10)
-  const thisWeek = contributions
-    .filter((day) => day.date >= weekStartDate && day.date <= today)
-    .reduce((sum, day) => sum + day.count, 0)
-  const bestDay = Math.max(0, ...contributions.map((day) => day.count))
-  const elapsedDays = contributions.filter((day) => day.date <= today).length
-  const dailyAverage = elapsedDays ? Math.round(total / elapsedDays) : 0
-  const primaryStats = [
-    { label: "Followers", value: profile?.followers },
-    { label: "Following", value: profile?.following },
-    { label: "Repositories", value: profile?.repositories },
-  ]
-  const activityStats = [
-    { label: "Contributions", value: total },
-    { label: "This Week", value: thisWeek },
-    { label: "Best Day", value: bestDay },
-  ]
-
-  const firstDate = contributions[0]?.date
-  const firstDay = firstDate ? new Date(`${firstDate}T00:00:00`).getDay() : 0
-  const monthLabels = contributions.flatMap((day, index) => {
-    const date = new Date(`${day.date}T00:00:00`)
-    if (date.getDate() > 7 || date.getDay() !== 0) return []
-
-    return [
-      {
-        name: date.toLocaleDateString("en-US", { month: "short" }),
-        column: Math.floor((index + firstDay) / 7) + 1,
-      },
-    ]
-  })
+  const github = Promise.all([getGithubActivity(year), getGithubProfile()])
+  const analytics = getGoogleAnalyticsData(year, analyticsWebsites)
+  const wakaTime = getWakaTimeData()
 
   return (
     <div className="relative mx-auto -mt-12 flex w-full flex-col gap-4 pb-4">
@@ -194,7 +155,9 @@ export default async function StatisticsPage({
               </DropdownMenu>
             </div>
           </div>
-          <AnalyticsChart data={analytics} />
+          <Suspense fallback={<StatsLoading label="Google Analytics" />}>
+            <AnalyticsMetrics data={analytics} />
+          </Suspense>
         </div>
       </section>
 
@@ -238,116 +201,9 @@ export default async function StatisticsPage({
             </DropdownMenu>
           </div>
 
-          <div className="space-y-3">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {primaryStats.map((stat) => (
-                <Card
-                  key={stat.label}
-                  className="items-center gap-1 rounded-lg p-4 text-center"
-                >
-                  <p className="text-sm text-muted-foreground">{stat.label}</p>
-                  <p className="text-2xl font-medium text-foreground">
-                    {stat.value?.toLocaleString() ?? "Unavailable"}
-                  </p>
-                </Card>
-              ))}
-            </div>
-
-            {githubActivity && (
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                {activityStats.map((stat) => (
-                  <Card
-                    key={stat.label}
-                    className="items-center gap-1 rounded p-4 text-center"
-                  >
-                    <p className="text-sm text-muted-foreground">
-                      {stat.label}
-                    </p>
-                    <p className="text-2xl font-medium text-foreground">
-                      {stat.value.toLocaleString()}
-                    </p>
-                  </Card>
-                ))}
-                <Card className="items-center gap-1 p-4 text-center">
-                  <p className="text-sm text-muted-foreground">Daily Avg</p>
-                  <p className="text-2xl font-medium text-foreground">
-                    {dailyAverage.toLocaleString()}
-                    <span className="ml-1 text-sm font-normal text-muted-foreground">
-                      / day
-                    </span>
-                  </p>
-                </Card>
-              </div>
-            )}
-          </div>
-
-          <div className="flex items-start gap-4">
-            {contributions.length > 0 ? (
-              <div className="min-w-0 flex-1 overflow-x-auto pb-2">
-                <div className="w-full min-w-[46rem]">
-                  <div className="relative mb-2 h-4 text-xs text-muted-foreground">
-                    {monthLabels.map((month) => (
-                      <span
-                        key={`${month.name}-${month.column}`}
-                        className="absolute"
-                        style={{ left: `${((month.column - 1) / 53) * 100}%` }}
-                      >
-                        {month.name}
-                      </span>
-                    ))}
-                  </div>
-                  <div
-                    className="grid w-full auto-cols-fr grid-flow-col grid-rows-7 gap-1"
-                    role="img"
-                    aria-label={`${total.toLocaleString()} GitHub contributions in ${year}`}
-                  >
-                    {Array.from({ length: firstDay }).map((_, index) => (
-                      <span
-                        key={`empty-${index}`}
-                        className="aspect-square w-full"
-                      />
-                    ))}
-                    {contributions.map((day) => {
-                      const future = day.date > today
-
-                      return (
-                        <span
-                          key={day.date}
-                          title={
-                            future
-                              ? undefined
-                              : `${day.count.toLocaleString()} ${day.count === 1 ? "contribution" : "contributions"} on ${new Date(`${day.date}T00:00:00`).toLocaleDateString("en-US", { dateStyle: "long" })}`
-                          }
-                          className={`aspect-square w-full rounded-[2px] data-[future=true]:invisible ${activityColors}`}
-                          data-future={future}
-                          data-level={day.level}
-                        />
-                      )
-                    })}
-                  </div>
-
-                  <div className="mt-3 flex items-center justify-between gap-4 text-xs text-muted-foreground">
-                    <span>{total.toLocaleString()} contributions</span>
-                    <div className="flex items-center gap-1.5">
-                      <span>Less</span>
-                      {[0, 1, 2, 3, 4].map((level) => (
-                        <span
-                          key={level}
-                          className={`size-2.5 rounded-[2px] ${activityColors}`}
-                          data-level={level}
-                        />
-                      ))}
-                      <span>More</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <p className="min-w-0 flex-1 text-sm text-muted-foreground">
-                GitHub activity is temporarily unavailable.
-              </p>
-            )}
-          </div>
+          <Suspense fallback={<StatsLoading label="GitHub activity" />}>
+            <GitHubMetrics year={year} github={github} />
+          </Suspense>
         </div>
       </section>
 
@@ -366,9 +222,203 @@ export default async function StatisticsPage({
               </p>
             </div>
           </div>
-          <WakaTimeChart data={wakaTime} />
+          <Suspense fallback={<StatsLoading label="WakaTime" />}>
+            <CodingMetrics data={wakaTime} />
+          </Suspense>
         </div>
       </section>
     </div>
   )
+}
+
+async function GitHubMetrics({
+  year,
+  github,
+}: {
+  year: number
+  github: Promise<
+    [
+      Awaited<ReturnType<typeof getGithubActivity>>,
+      Awaited<ReturnType<typeof getGithubProfile>>,
+    ]
+  >
+}) {
+  const [githubActivity, profile] = await github
+  const contributions = githubActivity?.contributions ?? []
+  const total = githubActivity?.total ?? 0
+  const today = new Date().toISOString().slice(0, 10)
+  const now = new Date()
+  const weekStart = new Date(now)
+  weekStart.setUTCDate(now.getUTCDate() - now.getUTCDay())
+  const weekStartDate = weekStart.toISOString().slice(0, 10)
+  const thisWeek = contributions
+    .filter((day) => day.date >= weekStartDate && day.date <= today)
+    .reduce((sum, day) => sum + day.count, 0)
+  const bestDay = Math.max(0, ...contributions.map((day) => day.count))
+  const elapsedDays = contributions.filter((day) => day.date <= today).length
+  const dailyAverage = elapsedDays ? Math.round(total / elapsedDays) : 0
+  const primaryStats = [
+    { label: "Followers", value: profile?.followers },
+    { label: "Following", value: profile?.following },
+    { label: "Repositories", value: profile?.repositories },
+  ]
+  const activityStats = [
+    { label: "Contributions", value: total },
+    { label: "This Week", value: thisWeek },
+    { label: "Best Day", value: bestDay },
+  ]
+
+  const firstDate = contributions[0]?.date
+  const firstDay = firstDate ? new Date(`${firstDate}T00:00:00`).getDay() : 0
+  const monthLabels = contributions.flatMap((day, index) => {
+    const date = new Date(`${day.date}T00:00:00`)
+    if (date.getDate() > 7 || date.getDay() !== 0) return []
+
+    return [
+      {
+        name: date.toLocaleDateString("en-US", { month: "short" }),
+        column: Math.floor((index + firstDay) / 7) + 1,
+      },
+    ]
+  })
+
+  return (
+    <>
+      <div className="space-y-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {primaryStats.map((stat) => (
+            <Card
+              key={stat.label}
+              className="items-center gap-1 rounded-lg p-4 text-center"
+            >
+              <p className="text-sm text-muted-foreground">{stat.label}</p>
+              <p className="text-2xl font-medium text-foreground">
+                {stat.value?.toLocaleString() ?? "Unavailable"}
+              </p>
+            </Card>
+          ))}
+        </div>
+
+        {githubActivity && (
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {activityStats.map((stat) => (
+              <Card
+                key={stat.label}
+                className="items-center gap-1 rounded p-4 text-center"
+              >
+                <p className="text-sm text-muted-foreground">{stat.label}</p>
+                <p className="text-2xl font-medium text-foreground">
+                  {stat.value.toLocaleString()}
+                </p>
+              </Card>
+            ))}
+            <Card className="items-center gap-1 p-4 text-center">
+              <p className="text-sm text-muted-foreground">Daily Avg</p>
+              <p className="text-2xl font-medium text-foreground">
+                {dailyAverage.toLocaleString()}
+                <span className="ml-1 text-sm font-normal text-muted-foreground">
+                  / day
+                </span>
+              </p>
+            </Card>
+          </div>
+        )}
+      </div>
+
+      <div className="flex items-start gap-4">
+        {contributions.length > 0 ? (
+          <div className="min-w-0 flex-1 overflow-x-auto pb-2">
+            <div className="w-full min-w-[46rem]">
+              <div className="relative mb-2 h-4 text-xs text-muted-foreground">
+                {monthLabels.map((month) => (
+                  <span
+                    key={`${month.name}-${month.column}`}
+                    className="absolute"
+                    style={{ left: `${((month.column - 1) / 53) * 100}%` }}
+                  >
+                    {month.name}
+                  </span>
+                ))}
+              </div>
+              <div
+                className="grid w-full auto-cols-fr grid-flow-col grid-rows-7 gap-1"
+                role="img"
+                aria-label={`${total.toLocaleString()} GitHub contributions in ${year}`}
+              >
+                {Array.from({ length: firstDay }).map((_, index) => (
+                  <span
+                    key={`empty-${index}`}
+                    className="aspect-square w-full"
+                  />
+                ))}
+                {contributions.map((day) => {
+                  const future = day.date > today
+
+                  return (
+                    <span
+                      key={day.date}
+                      title={
+                        future
+                          ? undefined
+                          : `${day.count.toLocaleString()} ${day.count === 1 ? "contribution" : "contributions"} on ${new Date(`${day.date}T00:00:00`).toLocaleDateString("en-US", { dateStyle: "long" })}`
+                      }
+                      className={`aspect-square w-full rounded-[2px] data-[future=true]:invisible ${activityColors}`}
+                      data-future={future}
+                      data-level={day.level}
+                    />
+                  )
+                })}
+              </div>
+
+              <div className="mt-3 flex items-center justify-between gap-4 text-xs text-muted-foreground">
+                <span>{total.toLocaleString()} contributions</span>
+                <div className="flex items-center gap-1.5">
+                  <span>Less</span>
+                  {[0, 1, 2, 3, 4].map((level) => (
+                    <span
+                      key={level}
+                      className={`size-2.5 rounded-[2px] ${activityColors}`}
+                      data-level={level}
+                    />
+                  ))}
+                  <span>More</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <p className="min-w-0 flex-1 text-sm text-muted-foreground">
+            GitHub activity is temporarily unavailable.
+          </p>
+        )}
+      </div>
+    </>
+  )
+}
+
+function StatsLoading({ label }: { label: string }) {
+  return (
+    <p
+      role="status"
+      className="rounded-xl border p-6 text-sm text-muted-foreground"
+    >
+      Loading {label}…
+    </p>
+  )
+}
+
+async function AnalyticsMetrics({
+  data,
+}: {
+  data: ReturnType<typeof getGoogleAnalyticsData>
+}) {
+  return <AnalyticsChart data={await data} />
+}
+
+async function CodingMetrics({
+  data,
+}: {
+  data: ReturnType<typeof getWakaTimeData>
+}) {
+  return <WakaTimeChart data={await data} />
 }
