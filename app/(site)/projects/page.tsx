@@ -47,7 +47,16 @@ function optionsWithCounts(defaults: string[], values: string[]) {
 
 export default async function ProjectsPage() {
   const publishedProjects = await db
-    .select()
+    .select({
+      id: projects.id,
+      slug: projects.slug,
+      title: projects.title,
+      description: projects.description,
+      cover: projects.cover,
+      category: projects.category,
+      type: projects.type,
+      stack: projects.stack,
+    })
     .from(projects)
     .where(eq(projects.published, true))
     .orderBy(desc(projects.createdAt))

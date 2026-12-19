@@ -10,6 +10,9 @@ import {
   IconFolderOpenFilled,
 } from "@tabler/icons-react"
 import StackIcon from "tech-stack-icons"
+import { and, eq } from "drizzle-orm"
+import { db } from "@/lib/db"
+import { projects } from "@/lib/db/site-schema"
 import { getSiteSettings } from "@/lib/site-settings"
 import { skills } from "@/lib/skills"
 import { createPageMetadata, siteDescription, siteTitle } from "@/lib/seo"
@@ -22,7 +25,20 @@ export const metadata: Metadata = createPageMetadata({
 })
 
 export default async function Page() {
-  const settings = await getSiteSettings()
+  const [settings, [featuredProject]] = await Promise.all([
+    getSiteSettings(),
+    db
+      .select({
+        title: projects.title,
+        description: projects.description,
+        cover: projects.cover,
+        category: projects.category,
+        stack: projects.stack,
+      })
+      .from(projects)
+      .where(and(eq(projects.slug, "twizzcode"), eq(projects.published, true)))
+      .limit(1),
+  ])
   const visibleSkills = skills.filter((skill) =>
     settings.skills.includes(skill.icon)
   )
@@ -112,19 +128,16 @@ export default async function Page() {
           </p>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <CardProject
-              title="Twizzcode"
-              description="A personal website and blog built with Next.js, TypeScript, Tailwind CSS, and Vercel."
-              imageUrl="https://avatar.vercel.sh/shadcn1"
-              projectUrl="/projects/twizzcode"
-              kategory="Web Development"
-              techStacks={[
-                { name: "Next.js", icon: "nextjs" },
-                { name: "TypeScript", icon: "typescript" },
-                { name: "Tailwind CSS", icon: "tailwindcss" },
-                { name: "Vercel", icon: "vercel" },
-              ]}
-            />
+            {featuredProject && (
+              <CardProject
+                title={featuredProject.title}
+                description={featuredProject.description}
+                imageUrl={featuredProject.cover}
+                projectUrl="/projects/twizzcode"
+                kategory={featuredProject.category}
+                techStacks={featuredProject.stack}
+              />
+            )}
           </div>
         </div>
       </section>

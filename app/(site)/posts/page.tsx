@@ -19,7 +19,14 @@ export const metadata: Metadata = createPageMetadata({
 
 export default async function PostsPage() {
   const publishedPosts = await db
-    .select()
+    .select({
+      id: posts.id,
+      slug: posts.slug,
+      title: posts.title,
+      excerpt: posts.excerpt,
+      cover: posts.cover,
+      createdAt: posts.createdAt,
+    })
     .from(posts)
     .where(eq(posts.published, true))
     .orderBy(desc(posts.createdAt))
@@ -45,7 +52,11 @@ export default async function PostsPage() {
                   src={post.cover}
                   alt={`${post.title} post cover`}
                   fill
-                  unoptimized
+                  unoptimized={
+                    !/^https:\/\/cdn\.twizzcode\.me\/posts\/[^?#]+$/.test(
+                      post.cover
+                    )
+                  }
                   sizes="(min-width: 768px) 208px, (min-width: 640px) 176px, 128px"
                   className="object-cover"
                 />

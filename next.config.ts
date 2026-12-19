@@ -15,6 +15,27 @@ const nextConfig: NextConfig = {
         port: "",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "cdn.twizzcode.me",
+        port: "",
+        pathname: "/achievements/**",
+        search: "",
+      },
+      {
+        protocol: "https",
+        hostname: "cdn.twizzcode.me",
+        port: "",
+        pathname: "/projects/**",
+        search: "",
+      },
+      {
+        protocol: "https",
+        hostname: "cdn.twizzcode.me",
+        port: "",
+        pathname: "/posts/**",
+        search: "",
+      },
     ],
   },
 }

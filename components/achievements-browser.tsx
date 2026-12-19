@@ -71,8 +71,17 @@ function AchievementImage({
         alt={`${achievement.title} achievement`}
         fill
         priority={priority}
-        unoptimized
-        sizes="(max-width: 768px) 100vw, 50vw"
+        unoptimized={
+          contain ||
+          !/^https:\/\/cdn\.twizzcode\.me\/achievements\/[^?#]+$/.test(
+            achievement.image
+          )
+        }
+        sizes={
+          contain
+            ? undefined
+            : "(min-width: 1024px) 256px, (min-width: 416px) 384px, calc(100vw - 32px)"
+        }
         className={
           contain
             ? "object-contain"

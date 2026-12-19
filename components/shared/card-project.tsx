@@ -44,7 +44,10 @@ export function CardProject({
         alt={`${title} project cover`}
         width={512}
         height={512}
-        unoptimized
+        unoptimized={
+          !/^https:\/\/cdn\.twizzcode\.me\/projects\/[^?#]+$/.test(imageUrl)
+        }
+        sizes="(min-width: 416px) 384px, calc(100vw - 32px)"
         className="relative z-20 aspect-video w-full shrink-0 object-cover brightness-60 grayscale dark:brightness-40"
       />
       <CardHeader>
