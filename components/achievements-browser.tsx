@@ -82,11 +82,7 @@ function AchievementImage({
             ? undefined
             : "(min-width: 1024px) 256px, (min-width: 416px) 384px, calc(100vw - 32px)"
         }
-        className={
-          contain
-            ? "object-contain"
-            : "object-cover brightness-60 grayscale dark:brightness-40"
-        }
+        className={contain ? "object-contain" : "object-cover"}
       />
     )
   }
@@ -114,7 +110,6 @@ function AchievementCard({
         className="absolute inset-0 z-40 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       />
       <div className="relative z-20 aspect-video w-full shrink-0 overflow-hidden bg-muted">
-        <div className="absolute inset-0 z-10 bg-black/25" />
         <AchievementImage achievement={achievement} />
       </div>
       <CardHeader className="min-w-0">

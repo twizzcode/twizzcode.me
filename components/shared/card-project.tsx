@@ -38,7 +38,6 @@ export function CardProject({
         aria-label={`View ${title}`}
         className="absolute inset-0 z-40 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       />
-      <div className="absolute inset-x-0 top-0 z-30 aspect-video bg-black/35" />
       <Image
         src={imageUrl}
         alt={`${title} project cover`}
@@ -48,7 +47,7 @@ export function CardProject({
           !/^https:\/\/cdn\.twizzcode\.me\/projects\/[^?#]+$/.test(imageUrl)
         }
         sizes="(min-width: 416px) 384px, calc(100vw - 32px)"
-        className="relative z-20 aspect-video w-full shrink-0 object-cover brightness-60 grayscale dark:brightness-40"
+        className="relative z-20 aspect-video w-full shrink-0 object-cover"
       />
       <CardHeader>
         <Badge variant="secondary" className="absolute top-4 right-4 z-30">
